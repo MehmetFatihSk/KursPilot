@@ -10,6 +10,12 @@ public sealed class YapayZekaAyarlari
 {
     public const string VarsayilanModel = "gemini-3.5-flash-lite";
 
+    /// <summary>
+    /// appsettings.json'da anahtar yoksa bu kullanıcı ortam değişkenine bakılır.
+    /// Böylece anahtar proje klasörünün dışında (Windows kullanıcı ayarlarında) tutulabilir.
+    /// </summary>
+    public const string AnahtarOrtamDegiskeni = "KURSPILOT_GEMINI_ANAHTARI";
+
     public string ApiAnahtari { get; init; } = string.Empty;
     public string Model { get; init; } = VarsayilanModel;
 
@@ -31,9 +37,14 @@ public sealed class YapayZekaAyarlari
     {
         var bolum = BaglantiAyarlari.Yapilandirma().GetSection("YapayZeka");
 
+        // Öncelik: appsettings.json → ortam değişkeni
+        string? anahtar = bolum["ApiAnahtari"];
+        if (string.IsNullOrWhiteSpace(anahtar))
+            anahtar = Environment.GetEnvironmentVariable(AnahtarOrtamDegiskeni);
+
         return new YapayZekaAyarlari
         {
-            ApiAnahtari = bolum["ApiAnahtari"]?.Trim() ?? string.Empty,
+            ApiAnahtari = anahtar?.Trim() ?? string.Empty,
             Model = string.IsNullOrWhiteSpace(bolum["Model"]) ? VarsayilanModel : bolum["Model"]!.Trim(),
             MaksimumYanitToken = TamSayi(bolum["MaksimumYanitToken"], 1024),
             Sicaklik = double.TryParse(bolum["Sicaklik"], NumberStyles.Float, CultureInfo.InvariantCulture, out double s) ? s : 0.3,

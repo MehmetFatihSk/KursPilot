@@ -1,3 +1,6 @@
+// Designer dosyaları "otomatik oluşturulmuş kod" sayılır; nullable bağlamı açıkça belirtilmelidir (CS8669)
+#nullable enable
+
 namespace SurucuKursu.UI;
 
 partial class AnaForm
