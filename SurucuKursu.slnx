@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SurucuKursu.Entities/SurucuKursu.Entities.csproj" />
+    <Project Path="src/SurucuKursu.DataAccess/SurucuKursu.DataAccess.csproj" />
+    <Project Path="src/SurucuKursu.Business/SurucuKursu.Business.csproj" />
+    <Project Path="src/SurucuKursu.UI/SurucuKursu.UI.csproj" />
+  </Folder>
+</Solution>

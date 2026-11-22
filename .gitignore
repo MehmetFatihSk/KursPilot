@@ -1,0 +1,40 @@
+## Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+TestResults/
+publish/
+*.nupkg
+packages/
+*.cache
+_ReSharper*/
+.idea/
+
+## Veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+
+## GİZLİ BİLGİLER — repoya ASLA gönderilmez
+## (bağlantı dizesi, API anahtarları)
+**/appsettings.json
+**/appsettings.Local.json
+**/secrets.json
+*.env
+
+## İşletim sistemi
+.DS_Store
+Thumbs.db
+
+## Yerel araç dosyaları
+.claude/

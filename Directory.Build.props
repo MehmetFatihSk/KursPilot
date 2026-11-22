@@ -1,0 +1,8 @@
+<Project>
+  <!-- Tüm projelerde ortak ayarlar -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>
