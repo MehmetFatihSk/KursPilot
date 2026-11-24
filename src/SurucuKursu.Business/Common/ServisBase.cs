@@ -57,6 +57,15 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
         GuncelleIslemi(varlik);
     }
 
+    /// <summary>Kayıt yeni ise (Id = 0) ekler, veritabanında varsa günceller.</summary>
+    public void EkleVeyaGuncelle(T varlik)
+    {
+        if (varlik.Id == 0)
+            Ekle(varlik);
+        else
+            Guncelle(varlik);
+    }
+
     public void Sil(int id)
     {
         YetkiGerekli(YazmaYetkisi);
@@ -118,7 +127,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
 
     /// <summary>
     /// Değişiklikleri yazar. Veritabanı hatasını kullanıcıya anlaşılır bir mesajla iletir
-    /// ve başarısız değişiklikleri temizler ki sonraki kayıtlar etkilenmesin.
+    /// ve sonraki kayıtların etkilenmemesi için başarısız değişiklikleri temizler.
     /// </summary>
     protected void Kaydet()
     {

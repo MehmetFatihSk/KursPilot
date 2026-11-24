@@ -71,7 +71,7 @@ public class KursiyerForm : DiyalogFormu
             Bildirim.KodGonderildi(sonuc);
     }
 
-    /// <summary>Kaydedilen kursiyerin Id'si (liste ekranı yeni kaydı seçebilsin diye).</summary>
+    /// <summary>Kaydedilen kursiyerin Id'si; liste ekranı yeni kaydı seçmek için kullanır.</summary>
     public int KaydedilenId { get; private set; }
 
     private void Yukle()
@@ -123,10 +123,7 @@ public class KursiyerForm : DiyalogFormu
         k.EhliyetSinifiId = SeciliDeger<int>(_sinif, "Ehliyet sınıfı");
         k.Durum = SeciliDeger<KursiyerDurumu>(_durum, "Durum");
 
-        if (_kursiyerId is null)
-            servisler.Kursiyer.Ekle(k);
-        else
-            servisler.Kursiyer.Guncelle(k);
+        servisler.Kursiyer.EkleVeyaGuncelle(k);
 
         KaydedilenId = k.Id;
     }

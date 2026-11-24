@@ -13,7 +13,7 @@ public static class BaglantiAyarlari
 
     /// <summary>
     /// SQLite veritabanı dosyasının varsayılan yeri: %LOCALAPPDATA%\KursPilot\kurspilot.db
-    /// Uygulama ve migration komutları aynı dosyayı kullansın diye sabit bir klasör seçildi.
+    /// Uygulama ve migration komutlarının aynı dosyayı kullanması için sabit bir klasör seçilmiştir.
     /// </summary>
     public static string VarsayilanVeritabaniYolu =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

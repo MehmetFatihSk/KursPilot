@@ -6,6 +6,9 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Business.Services;
 
+/// <summary>Kursiyerin teorik ve direksiyon sınavlarındaki durumu (geçti mi, kaç deneme).</summary>
+public sealed record KursiyerSinavOzeti(bool TeorikGecti, int TeorikDeneme, bool DireksiyonGecti, int DireksiyonDeneme);
+
 /// <summary>
 /// Teorik ve direksiyon sınavlarını tek serviste yönetir.
 /// Sınav türüne özgü kurallar için çalışma anında türe bakılır (is / OfType),
@@ -49,22 +52,15 @@ public class SinavServisi : ServisBase<Sinav>
             .ToList();
     }
 
-    /// <summary>
-    /// Sınav girişi ekranı için kursiyerin sınav özeti: teorik geçildi mi, her türde kaç hak kullanıldı.
-    /// </summary>
-    public (bool TeorikGecti, int TeorikDeneme, bool DireksiyonGecti, int DireksiyonDeneme) SinavOzeti(int kursiyerId)
+    /// <summary>Sınav girişi ekranı için kursiyerin sınav özeti: her türde geçildi mi, kaç hak kullanıldı.</summary>
+    public KursiyerSinavOzeti SinavOzeti(int kursiyerId)
     {
         YetkiGerekli(OkumaYetkisi);
         List<Sinav> sinavlar = Repo.Sorgula().Where(s => s.KursiyerId == kursiyerId).ToList();
         var teorik = sinavlar.OfType<TeorikSinav>().ToList();
         var direksiyon = sinavlar.OfType<DireksiyonSinavi>().ToList();
-        return (teorik.Any(s => s.BasariliMi()), teorik.Count, direksiyon.Any(s => s.BasariliMi()), direksiyon.Count);
-    }
-
-    public List<Sinav> KursiyerinSinavlari(int kursiyerId)
-    {
-        YetkiGerekli(OkumaYetkisi);
-        return Repo.Sorgula().Where(s => s.KursiyerId == kursiyerId).OrderBy(s => s.Tarih).ToList();
+        return new KursiyerSinavOzeti(teorik.Any(s => s.BasariliMi()), teorik.Count,
+                                      direksiyon.Any(s => s.BasariliMi()), direksiyon.Count);
     }
 
     /// <summary>

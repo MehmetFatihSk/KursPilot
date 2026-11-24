@@ -121,8 +121,7 @@ public class EhliyetSinifiForm : DiyalogFormu
         s.GerekliDireksiyonSaati = (int)_saat.Value;
         s.Ucret = _ucret.Value;
 
-        if (_id is null) servisler.EhliyetSinifi.Ekle(s);
-        else servisler.EhliyetSinifi.Guncelle(s);
+        servisler.EhliyetSinifi.EkleVeyaGuncelle(s);
         KaydedilenId = s.Id;
     }
 }

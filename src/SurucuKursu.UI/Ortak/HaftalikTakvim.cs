@@ -71,6 +71,16 @@ public class HaftalikTakvim : Control
 
     // ---------- Çizim ----------
 
+    /// <summary>Haftanın kaçıncı günü bugün (0 = Pazartesi); bugün bu haftada değilse -1.</summary>
+    private int BugununSutunu
+    {
+        get
+        {
+            int gun = (DateTime.Today - _haftaBasi).Days;
+            return gun is >= 0 and < 7 ? gun : -1;
+        }
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
@@ -78,47 +88,57 @@ public class HaftalikTakvim : Control
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(BackColor);
 
-        float gunG = GunGenisligi, saatY = SaatYuksekligi;
-        using var cizgi = new Pen(Tema.Kenar);
-        using var yarimCizgi = new Pen(Color.FromArgb(241, 245, 249));
+        SaatCizgileriniCiz(g);
+        GunleriCiz(g);
+        OgeleriCiz(g);
+        SimdikiSaatiCiz(g);
+    }
 
-        // Bugünün sütunu hafif mavi
-        int bugun = (DateTime.Today - _haftaBasi).Days;
-        if (bugun is >= 0 and < 7)
+    /// <summary>Bugünün sütununu hafif maviye boyar; saat ve yarım saat çizgilerini ve saat etiketlerini çizer.</summary>
+    private void SaatCizgileriniCiz(Graphics g)
+    {
+        if (BugununSutunu >= 0)
         {
             using var vurgu = new SolidBrush(Color.FromArgb(246, 249, 255));
-            g.FillRectangle(vurgu, SaatSutunu + bugun * gunG, 0, gunG, Height);
+            g.FillRectangle(vurgu, SaatSutunu + BugununSutunu * GunGenisligi, 0, GunGenisligi, Height);
         }
 
-        // Saat çizgileri ve etiketleri
+        using var cizgi = new Pen(Tema.Kenar);
+        using var yarimCizgi = new Pen(Color.FromArgb(241, 245, 249));
         for (int s = BaslangicSaati; s <= BitisSaati; s++)
         {
-            float y = GunBasligi + (s - BaslangicSaati) * saatY;
+            float y = GunBasligi + (s - BaslangicSaati) * SaatYuksekligi;
             g.DrawLine(cizgi, SaatSutunu, y, Width, y);
             if (s < BitisSaati)
-                g.DrawLine(yarimCizgi, SaatSutunu, y + saatY / 2, Width, y + saatY / 2);
+                g.DrawLine(yarimCizgi, SaatSutunu, y + SaatYuksekligi / 2, Width, y + SaatYuksekligi / 2);
             TextRenderer.DrawText(g, $"{s:00}:00", Font, new Rectangle(0, (int)y - 8, SaatSutunu - 8, 16), Tema.SolukYazi,
                                   TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
         }
+    }
 
-        // Gün başlıkları ve dikey çizgiler
+    /// <summary>Gün sütunlarının dikey çizgileri ile gün adı ve tarih başlıkları (bugün mavi).</summary>
+    private void GunleriCiz(Graphics g)
+    {
+        using var cizgi = new Pen(Tema.Kenar);
         for (int i = 0; i < 7; i++)
         {
             DateTime gun = _haftaBasi.AddDays(i);
-            float x = SaatSutunu + i * gunG;
+            int x = (int)(SaatSutunu + i * GunGenisligi), genislik = (int)GunGenisligi;
+            bool bugunMu = i == BugununSutunu;
             g.DrawLine(cizgi, x, 0, x, Height);
-            bool bugunMu = gun == DateTime.Today;
-            TextRenderer.DrawText(g, gun.ToString("ddd", Turkce).ToUpper(Turkce), Tema.KucukKalin,
-                                  new Rectangle((int)x, 6, (int)gunG, 18), bugunMu ? Tema.Birincil : Tema.SolukYazi,
-                                  TextFormatFlags.HorizontalCenter);
-            TextRenderer.DrawText(g, gun.Day.ToString(), bugunMu ? Tema.AltBaslik : Tema.GovdeKalin,
-                                  new Rectangle((int)x, 22, (int)gunG, 22), bugunMu ? Tema.Birincil : Tema.Yazi,
-                                  TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g, gun.ToString("ddd", Turkce).ToUpper(Turkce), Tema.KucukKalin, new Rectangle(x, 6, genislik, 18),
+                                  bugunMu ? Tema.Birincil : Tema.SolukYazi, TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g, gun.Day.ToString(), bugunMu ? Tema.AltBaslik : Tema.GovdeKalin, new Rectangle(x, 22, genislik, 22),
+                                  bugunMu ? Tema.Birincil : Tema.Yazi, TextFormatFlags.HorizontalCenter);
         }
         g.DrawLine(cizgi, SaatSutunu, GunBasligi, Width, GunBasligi);
+    }
 
-        // Dersler
+    /// <summary>Her günün derslerini çizer; tıklama için çizildikleri alanları saklar.</summary>
+    private void OgeleriCiz(Graphics g)
+    {
         _cizilenler.Clear();
+        float gunG = GunGenisligi;
         for (int i = 0; i < 7; i++)
         {
             DateTime gun = _haftaBasi.AddDays(i);
@@ -133,16 +153,19 @@ public class HaftalikTakvim : Control
                 _cizilenler.Add((oge, alan));
             }
         }
+    }
 
-        // Şu anki saat çizgisi
-        if (bugun is >= 0 and < 7 && DateTime.Now.Hour is >= BaslangicSaati and < BitisSaati)
-        {
-            float y = Y(DateTime.Now), x = SaatSutunu + bugun * gunG;
-            using var kirmizi = new Pen(Tema.Tehlike, 2);
-            g.DrawLine(kirmizi, x, y, x + gunG, y);
-            using var nokta = new SolidBrush(Tema.Tehlike);
-            g.FillEllipse(nokta, x - 4, y - 4, 8, 8);
-        }
+    /// <summary>Bugünün sütununda şu anki saati kırmızı çizgi ve noktayla gösterir.</summary>
+    private void SimdikiSaatiCiz(Graphics g)
+    {
+        if (BugununSutunu < 0 || DateTime.Now.Hour is < BaslangicSaati or >= BitisSaati)
+            return;
+
+        float y = Y(DateTime.Now), x = SaatSutunu + BugununSutunu * GunGenisligi;
+        using var kirmizi = new Pen(Tema.Tehlike, 2);
+        g.DrawLine(kirmizi, x, y, x + GunGenisligi, y);
+        using var nokta = new SolidBrush(Tema.Tehlike);
+        g.FillEllipse(nokta, x - 4, y - 4, 8, 8);
     }
 
     private void OgeCiz(Graphics g, TakvimOgesi oge, Rectangle alan)

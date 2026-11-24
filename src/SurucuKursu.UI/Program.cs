@@ -26,7 +26,7 @@ internal static class Program
         if (!IlkKurulumuTamamla())
             return;
 
-        // Giriş → ana form döngüsü: "Oturumu Kapat" denirse tekrar giriş ekranı gelir
+        // Giriş ve ana form döngüsü: "Oturumu Kapat" seçilirse giriş ekranı yeniden açılır
         while (true)
         {
             using var giris = new GirisForm();

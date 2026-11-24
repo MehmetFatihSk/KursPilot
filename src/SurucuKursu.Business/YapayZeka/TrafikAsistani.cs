@@ -15,7 +15,7 @@ public class TrafikAsistani : AsistanBase
 
     public const string KonuDisiYaniti =
         "Üzgünüm, yalnızca trafik kuralları, trafik işaretleri, ehliyet sınavları, ilk yardım, " +
-        "araç tekniği ve güvenli sürüş konularında yardımcı olabilirim. 🚗 Bu konularda bir sorunuz var mı?";
+        "araç tekniği ve güvenli sürüş konularında yardımcı olabilirim. Bu konularda bir sorunuz var mı?";
 
     /// <summary>Modele gönderilen önceki mesaj sayısı (bağlam için yeterli, kota için ekonomik).</summary>
     private const int GonderilecekGecmis = 6;
@@ -72,10 +72,10 @@ public class TrafikAsistani : AsistanBase
         var kullaniciMesaji = new SohbetMesaji(MesajRolu.Kullanici, soru);
         List<SohbetMesaji> gonderilecek = _gecmis.TakeLast(GonderilecekGecmis).Append(kullaniciMesaji).ToList();
 
-        _sorulanSoru++;   // istek başarısız olsa da sayılır: art arda deneme ile kota tüketilmesin
+        _sorulanSoru++;   // art arda denemelerle kota tüketilmemesi için başarısız istek de sayılır
         string yanit = await Ai.YanitUretAsync(SistemTalimati, gonderilecek, iptal);
 
-        // Konu dışı soru ve cevabı geçmişe eklenmez; sonraki soruların bağlamını kirletmesin
+        // Konu dışı soru ve cevabı, sonraki soruların bağlamını etkilememesi için geçmişe eklenmez
         if (yanit.Contains(KonuDisiIsareti, StringComparison.OrdinalIgnoreCase))
             return KonuDisiYaniti;
 

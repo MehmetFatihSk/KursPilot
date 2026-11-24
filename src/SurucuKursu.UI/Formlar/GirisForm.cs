@@ -41,7 +41,7 @@ public class GirisForm : DiyalogFormu
         if (form.ShowDialog(this) != DialogResult.OK)
             return;
 
-        // Hesap bulunsa da bulunmasa da aynı mesaj (hangi hesapların var olduğu sızmasın)
+        // Hangi hesapların var olduğunun anlaşılmaması için hesap bulunsa da bulunmasa da aynı mesaj gösterilir
         Mesaj.Bilgi("Bu bilgilere ait bir hesap ve kayıtlı e-posta adresi varsa, doğrulama kodu gönderildi.\n" +
                     "E-postanızı kontrol edin; kod 15 dakika geçerlidir.");
         KodlaSifreBelirle(form.GirilenKullaniciAdi);

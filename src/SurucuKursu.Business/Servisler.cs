@@ -70,7 +70,7 @@ public sealed class Servisler : IDisposable
 
     /// <summary>
     /// Uygulama açılışında çağrılır: veritabanı yoksa oluşturur, bekleyen migration'ları uygular,
-    /// veritabanı boşsa demo için örnek verileri yükler.
+    /// veritabanı boşsa örnek verileri yükler.
     /// </summary>
     public static void VeritabaniniHazirla()
     {

@@ -38,12 +38,6 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
             .ToList();
     }
 
-    public List<DireksiyonDersi> KursiyerinDersleri(int kursiyerId)
-    {
-        YetkiGerekli(OkumaYetkisi);
-        return DetayliSorgu().Where(d => d.KursiyerId == kursiyerId).OrderBy(d => d.BaslangicZamani).ToList();
-    }
-
     /// <summary>
     /// Eğitmen hesabı: verdiği dersler. Kursiyer hesabı: aldığı dersler.
     /// (Bu roller tüm dersleri göremez, yalnızca kendilerininkini.)
@@ -128,8 +122,8 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
         Arac arac = _aracRepo.GetirId(ders.AracId)
             ?? throw new IsKuraliException("Lütfen bir araç seçin.");
 
-        // Aktiflik kuralları yalnızca ileriye dönük (planlanan) derslerde aranır;
-        // geçmiş bir dersin kaydı düzeltilirken engel olmasın.
+        // Aktiflik kuralları yalnızca planlanan derslerde aranır; böylece geçmiş bir dersin
+        // kaydı, kursiyer veya eğitmen sonradan pasif olsa da düzeltilebilir.
         if (ders.Durum == DersDurumu.Planlandi)
         {
             if (kursiyer.Durum is KursiyerDurumu.Mezun or KursiyerDurumu.Ayrildi)

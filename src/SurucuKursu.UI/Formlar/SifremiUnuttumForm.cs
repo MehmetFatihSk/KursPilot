@@ -15,11 +15,11 @@ public class SifremiUnuttumForm : DiyalogFormu
     {
         Text = "KursPilot – Şifremi Unuttum";
         AltBaslikYaz("Kullanıcı adınızı (kursiyerler için T.C. Kimlik No) veya e-posta adresinizi yazın.\n" +
-                     "Hesabınıza kayıtlı e-posta adresine 6 haneli bir kod göndereceğiz.");
+                     "Hesabınıza kayıtlı e-posta adresine 6 haneli bir kod gönderilir.");
         _kimlik = AlanEkle("Kullanıcı adı veya e-posta", new TextBox { Text = kullaniciAdi ?? "" });
     }
 
-    /// <summary>Kod formunda kullanıcı adı hazır gelsin diye (e-posta yazıldıysa boş kalır).</summary>
+    /// <summary>Kod formuna aktarılan kullanıcı adı; e-posta yazıldıysa boş döner.</summary>
     public string GirilenKullaniciAdi => _kimlik.Text.Contains('@') ? "" : _kimlik.Text.Trim();
 
     protected override void Kaydet()

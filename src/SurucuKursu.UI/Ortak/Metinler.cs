@@ -41,7 +41,7 @@ public static class Metinler
     public static bool Icerir(string? kaynak, string aranan) =>
         kaynak is not null && Turkce.IndexOf(kaynak, aranan, System.Globalization.CompareOptions.IgnoreCase) >= 0;
 
-    /// <summary>05321112233 → 0532 111 22 33</summary>
+    /// <summary>Telefonu gruplar halinde yazar: 05321112233 için "0532 111 22 33".</summary>
     public static string Telefon(string telefon) =>
         telefon.Length == 11 ? $"{telefon[..4]} {telefon[4..7]} {telefon[7..9]} {telefon[9..]}" : telefon;
 

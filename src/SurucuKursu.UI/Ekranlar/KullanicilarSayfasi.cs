@@ -225,7 +225,7 @@ public class EgitmenHesabiForm : DiyalogFormu
         Sonuc = servisler.Kullanici.EgitmenHesabiOlustur(egitmenId, _kullaniciAdi.Text, _email.Text);
     }
 
-    /// <summary>"Ahmet YILMAZ" → "ahmet.yilmaz" (Türkçe harfler sadeleştirilir).</summary>
+    /// <summary>Ad ve soyaddan kullanıcı adı önerir: "Ahmet YILMAZ" için "ahmet.yilmaz" (Türkçe harfler sadeleştirilir).</summary>
     private static string KullaniciAdiOner(Egitmen e)
     {
         var sb = new StringBuilder();

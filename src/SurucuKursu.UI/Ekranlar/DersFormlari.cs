@@ -112,16 +112,15 @@ public class DersForm : DiyalogFormu
         if (_dersId is null && d.BaslangicZamani < DateTime.Now)
             throw new IsKuraliException("Geçmiş bir saate yeni ders planlanamaz.");
 
-        if (_dersId is null) servisler.Ders.Ekle(d);
-        else servisler.Ders.Guncelle(d);
+        servisler.Ders.EkleVeyaGuncelle(d);
         KaydedilenId = d.Id;
     }
 }
 
 /// <summary>
 /// Derse tıklanınca açılan bilgi penceresi. Düğmeler role ve dersin durumuna göre çıkar:
-/// planlamacı → Düzenle / İptal Et; eğitmen (kendi dersi) veya yönetici → Tamamla ve Değerlendir;
-/// ders başladıysa → Gelmedi.
+/// planlamacı için Düzenle ve İptal Et; eğitmen (kendi dersi) ve yönetici için Tamamla ve Değerlendir;
+/// ders başladıysa Gelmedi.
 /// </summary>
 public class DersDetayForm : DiyalogFormu
 {
@@ -145,7 +144,7 @@ public class DersDetayForm : DiyalogFormu
         BilgiSatiriEkle("Araç", $"{d.Arac?.Plaka}  –  {d.Arac?.Marka} {d.Arac?.Model}");
         BilgiSatiriEkle("Durum", Metinler.DersDurumuMetni(d.Durum), Metinler.DersRengi(d.Durum));
         if (d.Performans is int p)
-            BilgiSatiriEkle("Performans", $"{new string('★', p)}{new string('☆', 5 - p)}   {YildizPuani.Aciklama(p)}", Color.FromArgb(217, 119, 6));
+            BilgiSatiriEkle("Performans", $"{p} / 5  ({YildizPuani.Aciklama(p)})", Tema.Uyari);
         if (!string.IsNullOrWhiteSpace(d.EgitmenNotu))
             AciklamaEkle("Eğitmen notu:\n" + d.EgitmenNotu);
 
@@ -170,7 +169,7 @@ public class DersDetayForm : DiyalogFormu
             AciklamaEkle("Ders başladıktan sonra tamamlanıp değerlendirilebilir.");
     }
 
-    /// <summary>Takvim yenilensin mi? (Bir işlem yapıldıysa.)</summary>
+    /// <summary>Bir işlem yapıldıysa true; takvim yeniden yüklenir.</summary>
     public bool Degisti { get; private set; }
 
     protected override void Kaydet() { }

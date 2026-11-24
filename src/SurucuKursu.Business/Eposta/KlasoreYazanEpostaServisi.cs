@@ -13,9 +13,6 @@ public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
 
     public bool GercekGonderim => false;
 
-    /// <summary>Son yazılan dosyanın yolu (arayüz isterse açabilsin diye).</summary>
-    public static string? SonDosya { get; private set; }
-
     public void Gonder(EpostaMesaji mesaj)
     {
         try
@@ -27,7 +24,6 @@ public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
             File.WriteAllText(yol,
                 $"Kime : {mesaj.Alici}\r\nKonu : {mesaj.Konu}\r\nTarih: {DateTime.Now:dd.MM.yyyy HH:mm}\r\n\r\n{mesaj.Govde}",
                 Encoding.UTF8);
-            SonDosya = yol;
         }
         catch (IOException ex)
         {

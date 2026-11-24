@@ -191,7 +191,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
                    .FirstOrDefault(k => k.Email != null && k.Email.ToLower() == aranan.ToLower());
 
         if (kullanici is null || !kullanici.Aktif || string.IsNullOrWhiteSpace(kullanici.Email) || SonKodYeniMi(kullanici.Id))
-            return;   // sessizce çık: sonuç dışarıdan ayırt edilemesin
+            return;   // sonuç dışarıdan ayırt edilemediği için sessizce çıkılır
 
         // Kullanıcının kendi isteği her zaman "şifre sıfırlama"dır (15 dakika geçerli)
         KodOlusturVeGonder(kullanici, KodAmaci.SifreSifirlama);
@@ -308,14 +308,14 @@ public class KullaniciServisi : ServisBase<Kullanici>
             throw new IsKuraliException("Kendi hesabınızı silemezsiniz.");
         SonYoneticiKontrolu(kullanici);
 
-        // Hesaba ait doğrulama kodları da silinir (yabancı anahtar engeli olmasın)
+        // Yabancı anahtar kısıtı nedeniyle hesaba ait doğrulama kodları da silinir
         foreach (DogrulamaKodu d in _kodRepo.Sorgula().Where(d => d.KullaniciId == kullanici.Id).ToList())
             _kodRepo.Sil(d);
     }
 
     /// <summary>
-    /// İşlem yapılan hesaba göre gereken yetki: kursiyer hesabı → KursiyerHesabiYonet,
-    /// personel hesabı → KullaniciYonet. (Sekreter, yönetici hesabının şifresini sıfırlayamaz.)
+    /// İşlem yapılan hesaba göre gereken yetki: kursiyer hesabı için KursiyerHesabiYonet,
+    /// personel hesabı için KullaniciYonet. Böylece sekreter, yönetici hesabının şifresini sıfırlayamaz.
     /// </summary>
     private void HesapYetkisiGerekli(Kullanici hedef) =>
         YetkiGerekli(hedef.Rol == KullaniciRolu.Kursiyer ? Yetki.KursiyerHesabiYonet : Yetki.KullaniciYonet);
@@ -376,7 +376,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         }
         catch
         {
-            // Gönderilemeyen kod kullanılamaz; bekleme süresi de engel olmasın diye silinir
+            // Gönderilemeyen kod kullanılamayacağı ve bekleme süresini başlatmaması gerektiği için silinir
             _kodRepo.Sil(kayit);
             Kaydet();
             throw;

@@ -47,26 +47,28 @@ public static class Tema
     /// <summary>Segoe MDL2 Assets simge kodları.</summary>
     public static class Simgeler
     {
-        public const string AnaSayfa = "";
-        public const string Kisiler = "";
-        public const string Kisi = "";
-        public const string Takvim = "";
-        public const string Araba = "";
-        public const string Belge = "";
-        public const string Kart = "";
-        public const string Kitap = "";
-        public const string Mezuniyet = "";
-        public const string Sohbet = "";
-        public const string Robot = "";
-        public const string Grafik = "";
-        public const string Yonetici = "";
-        public const string Anahtar = "";
-        public const string Cikis = "";
-        public const string Ara = "";
-        public const string Uyari = "";
-        public const string Saat = "";
-        public const string Para = "";
-        public const string Yildiz = "";
+        public const string AnaSayfa = "\uE80F";
+        public const string Kisiler = "\uE716";
+        public const string Kisi = "\uE77B";
+        public const string Takvim = "\uE787";
+        public const string Araba = "\uE804";
+        public const string Belge = "\uE8A5";
+        public const string Kitap = "\uE8F1";
+        public const string Mezuniyet = "\uE7BE";
+        public const string Sohbet = "\uE8BD";
+        public const string Robot = "\uE99A";
+        public const string Grafik = "\uE9D2";
+        public const string Yonetici = "\uE7EF";
+        public const string Anahtar = "\uE8D7";
+        public const string Cikis = "\uE7E8";
+        public const string Ara = "\uE721";
+        public const string Saat = "\uE823";
+        public const string Para = "\uE8C7";
+        public const string Yildiz = "\uE734";
+        public const string Onay = "\uE73E";
+        public const string Kapat = "\uE8BB";
+        public const string Geri = "\uE76B";
+        public const string Ileri = "\uE76C";
     }
 
     // --- Kontrol biçimleri ---

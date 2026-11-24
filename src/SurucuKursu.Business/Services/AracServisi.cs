@@ -25,13 +25,6 @@ public class AracServisi : ServisBase<Arac>
     protected override List<Arac> TumKayitlar() =>
         Repo.Sorgula().Include(a => a.EhliyetSinifi).OrderBy(a => a.Plaka).ToList();
 
-    /// <summary>Belirli bir ehliyet sınıfına uygun, kullanımdaki araçlar (ders/sınav planlarken).</summary>
-    public List<Arac> UygunAraclar(int ehliyetSinifiId)
-    {
-        YetkiGerekli(OkumaYetkisi);
-        return Repo.Sorgula().Where(a => a.Aktif && a.EhliyetSinifiId == ehliyetSinifiId).OrderBy(a => a.Plaka).ToList();
-    }
-
     /// <summary>Son bakımı 6 aydan eski veya hiç bakımı girilmemiş araçlar.</summary>
     public List<Arac> BakimiGelenAraclar()
     {

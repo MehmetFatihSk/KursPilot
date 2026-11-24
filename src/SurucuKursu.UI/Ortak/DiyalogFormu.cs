@@ -19,7 +19,7 @@ public abstract class DiyalogFormu : Form
     /// <summary>Alan tablosunda sıradaki hücrenin numarası (hangi sütunda olduğunu bilmek için).</summary>
     private int _konum;
 
-    /// <summary>Etiket adı → kutu. Doğrulama hatasında ilgili kutuya odaklanmak için.</summary>
+    /// <summary>Etiket adına göre kutular. Doğrulama hatasında ilgili kutuya odaklanmak için kullanılır.</summary>
     private readonly Dictionary<string, Control> _alanlar = new();
 
     protected readonly Button TamamDugmesi;
@@ -162,12 +162,12 @@ public abstract class DiyalogFormu : Form
         Controls.Add(dis);
     }
 
-    /// <summary>Sağ üstteki ✕ düğmesi (İptal ile aynı işi yapar).</summary>
+    /// <summary>Sağ üstteki kapatma düğmesi (İptal ile aynı işi yapar).</summary>
     private Label KapatDugmesi(Color renk, Color uzerindeRenk)
     {
         var kapat = new Label
         {
-            Text = "",                      // Segoe MDL2: ChromeClose
+            Text = Tema.Simgeler.Kapat,
             Font = Tema.Simge(10F),
             ForeColor = renk,
             Size = new Size(36, 32),
@@ -290,9 +290,6 @@ public abstract class DiyalogFormu : Form
         _konum += _sutunSayisi;
     }
 
-    /// <summary>Şu anki alt başlık metni.</summary>
-    protected string AltBaslikMetni => _altBaslik.Text;
-
     /// <summary>Başlığın altında görünen açıklama.</summary>
     protected void AltBaslikYaz(string metin)
     {
@@ -332,11 +329,11 @@ public abstract class DiyalogFormu : Form
         if (hucre is null)
             return;
 
-        // Not: Visible okunurken form henüz gösterilmemişse hep false döner; bu yüzden karşılaştırma yapılmaz
+        // Form henüz gösterilmemişse Visible her zaman false döndüğü için mevcut değerle karşılaştırma yapılmaz
         hucre.Visible = gorunur;
         if (gorunur)
         {
-            // Gizliyken boyutlanamayan iç kontroller (açılır liste vb.) şimdi yeniden yerleşip çizilsin
+            // Gizliyken boyutlanamayan iç kontroller (açılır liste vb.) yeniden yerleştirilir ve çizilir
             foreach (Control c in TumAltKontroller(hucre))
                 c.PerformLayout();
             hucre.Invalidate(true);
@@ -354,7 +351,7 @@ public abstract class DiyalogFormu : Form
     }
 
     /// <param name="yukseklik">Kutunun yüksekliği (çok satırlı not alanları için daha büyük verilir).</param>
-    /// <param name="tumSatir">Çok sütunlu formda alan tüm satırı kaplasın mı?</param>
+    /// <param name="tumSatir">Çok sütunlu formda alanın tüm satırı kaplayıp kaplamayacağı.</param>
     protected T AlanEkle<T>(string etiket, T kontrol, int yukseklik = 38, bool tumSatir = false) where T : Control
     {
         string ad = etiket.TrimEnd(':', ' ');
@@ -480,14 +477,18 @@ public abstract class DiyalogFormu : Form
             AutoSize = true,
             Location = new Point(32, 140)
         };
-        var ozellikler = new Label
+        panel.Controls.AddRange(new Control[] { simge, ad, slogan });
+
+        // Özellik listesi: her satırda onay simgesi ve metin
+        string[] ozellikler = { "Kursiyer ve ders takibi", "Sınav ve ödeme yönetimi", "Yapay zekâ Trafik Asistanı" };
+        for (int i = 0; i < ozellikler.Length; i++)
         {
-            Text = "✓  Kursiyer ve ders takibi\n\n✓  Sınav ve ödeme yönetimi\n\n✓  Yapay zekâ Trafik Asistanı",
-            ForeColor = Color.White,
-            AutoSize = true,
-            Location = new Point(32, 220)
-        };
-        panel.Controls.AddRange(new Control[] { simge, ad, slogan, ozellikler });
+            int y = 222 + i * 38;
+            var onay = Cizim.SimgeEtiketi(Tema.Simgeler.Onay, 10F, Color.White);
+            onay.Location = new Point(32, y + 2);
+            panel.Controls.Add(onay);
+            panel.Controls.Add(new Label { Text = ozellikler[i], ForeColor = Color.White, AutoSize = true, Location = new Point(56, y) });
+        }
         return panel;
     }
 }

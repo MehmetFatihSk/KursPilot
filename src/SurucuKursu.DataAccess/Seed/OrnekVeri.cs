@@ -4,8 +4,8 @@ using SurucuKursu.Entities.Enums;
 namespace SurucuKursu.DataAccess.Seed;
 
 /// <summary>
-/// Veritabanı boşsa demo için örnek kayıtlar ekler. Uygulama açılışında çalışır.
-/// Tarihler bugüne göre hesaplanır; böylece demo hangi gün yapılırsa yapılsın
+/// Veritabanı boşsa örnek kayıtlar ekler. Uygulama açılışında çalışır.
+/// Tarihler bugüne göre hesaplanır; böylece uygulama hangi gün açılırsa açılsın
 /// takvimde yaklaşan dersler, dashboard'da bu ayın verileri görünür.
 /// Veriler iş kurallarıyla tutarlıdır: ör. Ece direksiyon sınavına girmeye uygundur,
 /// Zeynep'in ise direksiyon saati henüz eksiktir.
@@ -53,7 +53,7 @@ public static class OrnekVeri
 
         // --- Direksiyon dersleri ---
         db.AddRange(
-            // Zeynep (B): ilerliyor ama saati henüz eksik → direksiyon sınavına giremez
+            // Zeynep (B): direksiyon saati henüz eksik olduğu için direksiyon sınavına giremez
             Ders(zeynep, ahmet, egea, Gun(-40, 10), DersDurumu.Tamamlandi, 3, "Debriyaj kontrolünde zorlanıyor, yokuş kalkışında stop etti."),
             Ders(zeynep, ahmet, egea, Gun(-36, 10), DersDurumu.Tamamlandi, 3, "Şerit takibi iyi. Ayna kontrolünü unutuyor."),
             Ders(zeynep, ahmet, egea, Gun(-32, 10), DersDurumu.Tamamlandi, 4, "Yokuş kalkışı düzeldi. Paralel parkta direksiyon yönünü karıştırıyor."),
@@ -70,7 +70,7 @@ public static class OrnekVeri
             Ders(burak, ahmet, clio, Gun(-3, 11), DersDurumu.Tamamlandi, 4, "Otomatik vitese hızlı uyum sağladı."),
             Ders(burak, ahmet, clio, Gun(4, 11), DersDurumu.Planlandi));
 
-        // Ece (A2): eğitimini tamamladı (15 × 50 dk = 12,5 saat) → direksiyon sınavına girebilir
+        // Ece (A2): eğitimi tamamlandığı için (15 ders x 50 dk = 12,5 saat) direksiyon sınavına girebilir
         string[] eceNotlari =
         {
             "Denge iyi, slalomda yavaş.", "Viteste kararsız.", "Fren mesafesini iyi ayarlıyor.",
@@ -90,7 +90,7 @@ public static class OrnekVeri
             new DireksiyonSinavi { Kursiyer = ece, Arac = honda, Tarih = Gun(-40), DenemeNo = 1, Gecti = false,
                                    HataNotlari = "Slalomda koni devirdi." });
 
-        // --- Ödemeler (biri bu ay: dashboard'da görünsün) ---
+        // --- Ödemeler (dashboard'da görünmesi için biri bu aya ait) ---
         db.AddRange(
             new Odeme { Kursiyer = zeynep, Tutar = 14000m, Tarih = Gun(-60), OdemeTipi = OdemeTipi.KrediKarti, Aciklama = "Peşinat" },
             new Odeme { Kursiyer = zeynep, Tutar = 7000m, Tarih = Gun(0), OdemeTipi = OdemeTipi.Havale, Aciklama = "2. taksit" },

@@ -7,7 +7,7 @@ namespace SurucuKursu.UI.Ortak;
 
 /// <summary>
 /// Kullanıcıya gösterilen tüm mesaj kutuları buradan geçer.
-/// DevExpress'e geçildiğinde yalnızca bu sınıfta MessageBox → XtraMessageBox değişikliği yapılır.
+/// DevExpress'e geçildiğinde yalnızca bu sınıfta MessageBox yerine XtraMessageBox kullanılır.
 /// </summary>
 public static class Mesaj
 {
@@ -23,8 +23,8 @@ public static class Mesaj
         MessageBox.Show(soru, Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
     /// <summary>
-    /// Yakalanan istisnayı türüne göre gösterir. Bizim fırlattığımız istisnaların mesajları
-    /// zaten kullanıcıya yöneliktir (uyarı); beklenmeyen hatalar "hata" olarak gösterilir.
+    /// Yakalanan istisnayı türüne göre gösterir. Uygulamanın fırlattığı istisnaların mesajları
+    /// kullanıcıya yöneliktir ve uyarı olarak gösterilir; beklenmeyen hatalar hata olarak gösterilir.
     /// </summary>
     public static void Hata(Exception ex)
     {

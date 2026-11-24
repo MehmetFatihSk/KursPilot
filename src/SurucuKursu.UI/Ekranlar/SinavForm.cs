@@ -9,7 +9,7 @@ namespace SurucuKursu.UI.Ekranlar;
 
 /// <summary>
 /// Sınav sonucu girişi. Sınav türü seçilince ilgili alanlar görünür:
-/// teorik → doğru sayısı (puan hesaplanır); direksiyon → araç, sınav görevlisinin kararı (geçti/kaldı), hata notları.
+/// teorikte doğru sayısı (puan hesaplanır), direksiyonda araç, sınav görevlisinin kararı (geçti/kaldı) ve hata notları.
 /// Kursiyer seçilince sınav geçmişi ve direksiyon sınavına uygunluğu (nedeniyle) kaydetmeden önce gösterilir;
 /// girilen değerlerle "geçer mi" önizlemesi canlı güncellenir. Kurallar serviste ayrıca kontrol edilir.
 /// </summary>
@@ -101,37 +101,46 @@ public class SinavForm : DiyalogFormu
         try
         {
             using var servisler = new Servisler(_oturum);
-            var ozet = servisler.Sinav.SinavOzeti(k.Id);
-
-            string teorikDurum = ozet.TeorikGecti ? "geçti ✓" : $"{ozet.TeorikDeneme}/{SinavServisi.MaksimumHak} hak kullanıldı";
-            string direksiyonDurum = ozet.DireksiyonGecti ? "geçti ✓" : $"{ozet.DireksiyonDeneme}/{SinavServisi.MaksimumHak} hak kullanıldı";
-            string satir1 = $"{k.AdSoyad}   ·   Teorik: {teorikDurum}   ·   Direksiyon: {direksiyonDurum}";
-
-            string satir2;
-            if (Teorik)
-            {
-                int puan = (int)_dogru.Value * 100 / TeorikSinav.SoruSayisi;
-                satir2 = ozet.TeorikGecti
-                    ? "✗ Bu kursiyer teorik sınavı zaten geçmiş."
-                    : $"Girilen sonuçla: {puan} puan → {(puan >= TeorikSinav.GecmeNotu ? "BAŞARILI ✓" : "başarısız")}" +
-                      $"   (geçme notu {TeorikSinav.GecmeNotu}, bu {ozet.TeorikDeneme + 1}. deneme)";
-            }
-            else
-            {
-                var (uygun, neden) = servisler.Sinav.DireksiyonSinavinaUygunMu(k.Id);
-                string secim = _sonuc.SelectedItem is Metinler.Secenek<bool> s
-                    ? (s.Deger ? "Geçti → kursiyer mezun olacak 🎓" : $"Kaldı (bu {ozet.DireksiyonDeneme + 1}. deneme)")
-                    : "sınav görevlisinin kararını seçin";
-                satir2 = !uygun
-                    ? $"✗ Direksiyon sınavına giremez: {neden}"
-                    : $"✓ Direksiyon sınavına girebilir.   Sonuç: {secim}";
-            }
-            AltBaslikYaz(satir1 + "\n" + satir2);
+            KursiyerSinavOzeti ozet = servisler.Sinav.SinavOzeti(k.Id);
+            string onizleme = Teorik ? TeorikOnizleme(ozet) : DireksiyonOnizleme(servisler, k, ozet);
+            AltBaslikYaz(GecmisSatiri(k, ozet) + "\n" + onizleme);
         }
         catch (Exception ex)
         {
             AltBaslikYaz(ex.Message);
         }
+    }
+
+    /// <summary>Kursiyerin sınav geçmişi: her türde geçti mi, kaç hak kullanıldı.</summary>
+    private static string GecmisSatiri(Kursiyer k, KursiyerSinavOzeti ozet)
+    {
+        string Durum(bool gecti, int deneme) => gecti ? "geçti" : $"{deneme}/{SinavServisi.MaksimumHak} hak kullanıldı";
+        return $"{k.AdSoyad}   ·   Teorik: {Durum(ozet.TeorikGecti, ozet.TeorikDeneme)}" +
+               $"   ·   Direksiyon: {Durum(ozet.DireksiyonGecti, ozet.DireksiyonDeneme)}";
+    }
+
+    /// <summary>Girilen doğru sayısına göre puan ve sonuç.</summary>
+    private string TeorikOnizleme(KursiyerSinavOzeti ozet)
+    {
+        if (ozet.TeorikGecti)
+            return "Bu kursiyer teorik sınavı zaten geçmiş.";
+
+        int puan = (int)_dogru.Value * 100 / TeorikSinav.SoruSayisi;
+        string sonuc = puan >= TeorikSinav.GecmeNotu ? "BAŞARILI" : "başarısız";
+        return $"Girilen sonuçla: {puan} puan, {sonuc}   (geçme notu {TeorikSinav.GecmeNotu}, bu {ozet.TeorikDeneme + 1}. deneme)";
+    }
+
+    /// <summary>Direksiyon sınavına uygunluk (değilse nedeni) ve seçilen sonuç.</summary>
+    private string DireksiyonOnizleme(Servisler servisler, Kursiyer k, KursiyerSinavOzeti ozet)
+    {
+        var (uygun, neden) = servisler.Sinav.DireksiyonSinavinaUygunMu(k.Id);
+        if (!uygun)
+            return $"Direksiyon sınavına giremez: {neden}";
+
+        string secim = _sonuc.SelectedItem is Metinler.Secenek<bool> s
+            ? (s.Deger ? "Geçti (kursiyer mezun olacak)" : $"Kaldı (bu {ozet.DireksiyonDeneme + 1}. deneme)")
+            : "sınav görevlisinin kararını seçin";
+        return $"Direksiyon sınavına girebilir.   Sonuç: {secim}";
     }
 
     protected override void Kaydet()
@@ -158,7 +167,7 @@ public class SinavForm : DiyalogFormu
         int kalanHak = SinavServisi.MaksimumHak - sinav.DenemeNo;
         SonucMesaji = sinav.BasariliMi()
             ? sinav is DireksiyonSinavi
-                ? $"Tebrikler! {k.AdSoyad} direksiyon sınavını geçti ve kursiyerin durumu \"Mezun\" oldu. 🎓"
+                ? $"Tebrikler! {k.AdSoyad} direksiyon sınavını geçti ve kursiyerin durumu \"Mezun\" oldu."
                 : $"Tebrikler! {k.AdSoyad} teorik sınavı geçti. Kursiyerin durumu \"Sınav Aşamasında\" oldu."
             : $"{k.AdSoyad} {sinav.SinavTuru.ToLower()}ında başarısız oldu ({sinav.DenemeNo}. deneme). " +
               (kalanHak > 0 ? $"Kalan sınav hakkı: {kalanHak}." : "Sınav hakları doldu.");

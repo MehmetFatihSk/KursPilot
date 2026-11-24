@@ -6,8 +6,8 @@ namespace SurucuKursu.DataAccess.Migrations
 {
     /// <summary>
     /// Direksiyon sınavında puan ve kritik hata yerine sınav görevlisinin kararı (Gecti) tutulur.
-    /// Mevcut kayıtlar eski kurala göre dönüştürülür: kritik hata yoksa ve puan ≥ 70 ise geçti.
-    /// (EF bunu "Puan → Gecti yeniden adlandırma" sanmıştı; bu, kalan sınavları geçti gösterirdi.)
+    /// Mevcut kayıtlar eski kurala göre dönüştürülür: kritik hata yoksa ve puan 70 veya üzeriyse geçti.
+    /// Sütun yeniden adlandırılmaz; aksi halde puanı olan her sınav geçti sayılırdı.
     /// </summary>
     public partial class DireksiyonSonucu : Migration
     {

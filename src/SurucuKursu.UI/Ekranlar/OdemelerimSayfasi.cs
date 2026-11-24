@@ -1,7 +1,6 @@
 using SurucuKursu.Business;
 using SurucuKursu.Business.Common;
 using SurucuKursu.Entities.Entities;
-using SurucuKursu.Entities.Enums;
 using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
@@ -37,7 +36,7 @@ public class OdemelerimSayfasi : ListeSayfasi<OdemeSatiri>
     {
         decimal kalan = Math.Max(0, _ucret - _odenen);
         return $"Kurs ücreti: {Metinler.Para(_ucret)}   ·   Ödenen: {Metinler.Para(_odenen)}   ·   " +
-               (kalan > 0 ? $"Kalan borç: {Metinler.Para(kalan)}  (ödemeler kurs ofisinde yapılır)" : "Kurs ücretinin tamamı ödendi ✓");
+               (kalan > 0 ? $"Kalan borç: {Metinler.Para(kalan)}  (ödemeler kurs ofisinde yapılır)" : "Kurs ücretinin tamamı ödendi");
     }
 
     protected override bool AyniKayit(OdemeSatiri a, OdemeSatiri b) => a.Id == b.Id;
@@ -47,19 +46,9 @@ public class OdemelerimSayfasi : ListeSayfasi<OdemeSatiri>
         // Kendi ödemeleri olduğu için kişi sütunlarına gerek yok
         tablo.Columns[nameof(OdemeSatiri.Kursiyer)]!.Visible = false;
         tablo.Columns[nameof(OdemeSatiri.TcNo)]!.Visible = false;
-        tablo.Columns[nameof(OdemeSatiri.Tarih)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
-        DataGridViewColumn tutar = tablo.Columns[nameof(OdemeSatiri.Tutar)]!;
-        tutar.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        tutar.DefaultCellStyle.ForeColor = Tema.Basari;
-        tutar.DefaultCellStyle.Font = Tema.GovdeKalin;
+        OdemeSatiri.SutunlariBicimle(tablo);
         tablo.Columns[nameof(OdemeSatiri.Aciklama)]!.FillWeight = 180;
     }
 
-    protected override Color? RozetRengi(string sutunAdi, OdemeSatiri satir) =>
-        sutunAdi != nameof(OdemeSatiri.Tip) ? null : satir.TipDegeri switch
-        {
-            OdemeTipi.KrediKarti => Tema.Mor,
-            OdemeTipi.Havale => Tema.Birincil,
-            _ => Tema.Basari
-        };
+    protected override Color? RozetRengi(string sutunAdi, OdemeSatiri satir) => OdemeSatiri.RozetRengi(sutunAdi, satir);
 }

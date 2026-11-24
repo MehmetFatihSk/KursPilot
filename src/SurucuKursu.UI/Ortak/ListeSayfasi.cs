@@ -8,7 +8,7 @@ namespace SurucuKursu.UI.Ortak;
 /// Üstte arama/filtre/düğme kartı, altta tablo kartı ve kayıt sayısı bulunur.
 /// Alt sınıf yalnızca satırları getirir ve düğmelerini ekler (Template Method + generic).
 /// Durum gibi sütunlar <see cref="RozetRengi"/> ile renkli rozet olarak çizilir.
-/// DevExpress'e geçildiğinde DataGridView → GridControl olacak; arama, gruplama ve
+/// DevExpress'e geçildiğinde DataGridView yerine GridControl kullanılacak; arama, gruplama ve
 /// Excel'e aktarma oradan hazır gelecek.
 /// </summary>
 /// <typeparam name="TSatir">Tabloda bir satırı temsil eden sınıf (gösterime uygun alanlar).</typeparam>
@@ -29,34 +29,13 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
         Font = Tema.Govde;
         BackColor = Tema.Arkaplan;
 
-        // --- Üst kart: arama + filtreler | düğmeler ---
         _arama = new TextBox { PlaceholderText = "Ara..." };
         _arama.TextChanged += (_, _) => Yenile();
-        var aramaKutusu = new KutuCercevesi(_arama) { Width = 240, Margin = new Padding(0, 0, 8, 0) };
-        var aramaSimgesi = Cizim.SimgeEtiketi(Tema.Simgeler.Ara, 10F, Tema.SolukYazi);
-        aramaSimgesi.AutoSize = false;
-        aramaSimgesi.Width = 22;
-        aramaSimgesi.Dock = DockStyle.Left;
-        aramaSimgesi.TextAlign = ContentAlignment.MiddleLeft;
-        aramaKutusu.Controls.Add(aramaSimgesi);   // TextBox Fill'den sonra eklenir ki solda dursun
-
         _filtreler = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Dock = DockStyle.Fill, Margin = new Padding(0) };
-        _filtreler.Controls.Add(aramaKutusu);
+        _filtreler.Controls.Add(AramaKutusu());
         _ikincilDugmeler = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = new Padding(0) };
         _birincilDugmeler = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = new Padding(0) };
 
-        var ustDuzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Tema.Kart };
-        ustDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        ustDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        ustDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        ustDuzen.Controls.Add(_filtreler, 0, 0);
-        ustDuzen.Controls.Add(_ikincilDugmeler, 1, 0);
-        ustDuzen.Controls.Add(_birincilDugmeler, 2, 0);
-
-        var ustKart = new KartPanel { Dock = DockStyle.Top, Height = 70, Padding = new Padding(16, 15, 16, 15) };
-        ustKart.Controls.Add(ustDuzen);
-
-        // --- Tablo kartı ---
         Tablo = new DataGridView
         {
             Dock = DockStyle.Fill,
@@ -83,7 +62,36 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
 
         Controls.Add(tabloKarti);
         Controls.Add(new Panel { Dock = DockStyle.Top, Height = 16, BackColor = Tema.Arkaplan });
-        Controls.Add(ustKart);
+        Controls.Add(UstKart());
+    }
+
+    /// <summary>Solunda büyüteç simgesi olan arama kutusu.</summary>
+    private KutuCercevesi AramaKutusu()
+    {
+        var kutu = new KutuCercevesi(_arama) { Width = 240, Margin = new Padding(0, 0, 8, 0) };
+        var simge = Cizim.SimgeEtiketi(Tema.Simgeler.Ara, 10F, Tema.SolukYazi);
+        simge.AutoSize = false;
+        simge.Width = 22;
+        simge.Dock = DockStyle.Left;
+        simge.TextAlign = ContentAlignment.MiddleLeft;
+        kutu.Controls.Add(simge);   // metin kutusundan sonra eklendiği için solda yerleşir
+        return kutu;
+    }
+
+    /// <summary>Üst kart: solda arama ve filtreler, sağda ikincil düğmeler ve en sağda birincil düğme.</summary>
+    private KartPanel UstKart()
+    {
+        var duzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Tema.Kart };
+        duzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        duzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        duzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        duzen.Controls.Add(_filtreler, 0, 0);
+        duzen.Controls.Add(_ikincilDugmeler, 1, 0);
+        duzen.Controls.Add(_birincilDugmeler, 2, 0);
+
+        var kart = new KartPanel { Dock = DockStyle.Top, Height = 70, Padding = new Padding(16, 15, 16, 15) };
+        kart.Controls.Add(duzen);
+        return kart;
     }
 
     /// <summary>Tabloda seçili satır (yoksa null).</summary>

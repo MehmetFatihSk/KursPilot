@@ -170,8 +170,7 @@ public class EgitmenForm : DiyalogFormu
         e.IseBaslamaTarihi = _iseBaslama.Value.Date;
         e.Aktif = _aktif.Checked;
 
-        if (_id is null) servisler.Egitmen.Ekle(e);
-        else servisler.Egitmen.Guncelle(e);
+        servisler.Egitmen.EkleVeyaGuncelle(e);
         KaydedilenId = e.Id;
     }
 }

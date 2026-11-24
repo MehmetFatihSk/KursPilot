@@ -8,9 +8,9 @@ namespace SurucuKursu.UI.Ekranlar;
 
 /// <summary>
 /// Girişten sonra açılan, role göre içeriği değişen ana sayfa:
-///  • Yönetici / Sekreter: kursun özeti (aktif kursiyer, bugünkü dersler, bakımı gelen araç, alacak)
-///  • Eğitmen: kendi dersleri (bugün, bu hafta, tamamlanan)
-///  • Kursiyer: kendi ilerlemesi (direksiyon saati, borç, sınavlar, sıradaki ders)
+///  - Yönetici / Sekreter: kursun özeti (aktif kursiyer, bugünkü dersler, bakımı gelen araç, alacak)
+///  - Eğitmen: kendi dersleri (bugün, bu hafta, tamamlanan)
+///  - Kursiyer: kendi ilerlemesi (direksiyon saati, borç, sınavlar, sıradaki ders)
 /// Altta yaklaşan dersler ve rolün açabildiği ekranlara kısayollar bulunur.
 /// </summary>
 public class AnaSayfa : UserControl
@@ -54,8 +54,8 @@ public class AnaSayfa : UserControl
 
     private void Yerlestir()
     {
-        // Kaydırma çubuğunun yeri hep ayrılır; çubuk görünüp kaybolunca genişlik değişip
-        // yerleşim kendini sonsuza dek yeniden tetiklemesin
+        // Kaydırma çubuğunun yeri her zaman ayrılır. Aksi halde çubuk görünüp kayboldukça genişlik
+        // değişir ve yerleşim kendini sürekli yeniden tetikler.
         int genislik = Width - SystemInformation.VerticalScrollBarWidth - 4;
         // Yapıcı metot bitmeden de (AutoScroll ayarlanırken) yerleşim çağrılabilir; kart henüz yoksa bekle
         if (genislik <= 0 || _karsilama is null) return;
@@ -263,55 +263,53 @@ public class AnaSayfa : UserControl
         int y = 58;
         foreach (DireksiyonDersi d in dersler.OrderBy(d => d.BaslangicZamani).Take(6))
         {
-            var satir = new Panel
-            {
-                Location = new Point(20, y),
-                Size = new Size(610, 48),
-                BackColor = Tema.Kart,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-            };
-            satir.Resize += (_, _) => satir.Invalidate();
-            satir.Paint += (_, e) =>
-            {
-                using var kalem = new Pen(Tema.Kenar);
-                e.Graphics.DrawLine(kalem, 0, satir.Height - 1, satir.Width, satir.Height - 1);
-            };
-            satir.Controls.Add(new Label { Text = d.BaslangicZamani.ToString("HH:mm"), Font = Tema.GovdeKalin, ForeColor = Tema.Birincil, AutoSize = true, Location = new Point(0, 4) });
-            satir.Controls.Add(new Label { Text = d.BaslangicZamani.ToString("dd MMM"), Font = Tema.Kucuk, ForeColor = Tema.SolukYazi, AutoSize = true, Location = new Point(0, 24) });
-            satir.Controls.Add(new Label
-            {
-                Text = aciklama(d),
-                ForeColor = Tema.Yazi,
-                AutoSize = false,
-                Size = new Size(400, 22),
-                Location = new Point(76, 13),
-                AutoEllipsis = true,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-            });
-
-            (string durum, Color renk) = d.Durum switch
-            {
-                DersDurumu.Tamamlandi => ("Tamamlandı", Tema.Basari),
-                DersDurumu.IptalEdildi => ("İptal", Tema.Gri),
-                DersDurumu.Gelmedi => ("Gelmedi", Tema.Tehlike),
-                _ => ("Planlandı", Tema.Birincil)
-            };
-            satir.Controls.Add(new Label
-            {
-                Text = durum,
-                Font = Tema.KucukKalin,
-                ForeColor = renk,
-                BackColor = Tema.AcikTon(renk),
-                AutoSize = true,
-                Padding = new Padding(8, 3, 8, 3),
-                Location = new Point(500, 11),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            });
-
-            kart.Controls.Add(satir);
+            kart.Controls.Add(DersSatiri(d, aciklama(d), y));
             y += 50;
         }
         return kart;
+    }
+
+    /// <summary>Ders listesinde bir satır: solda saat ve tarih, ortada açıklama, sağda durum rozeti.</summary>
+    private static Panel DersSatiri(DireksiyonDersi d, string aciklama, int y)
+    {
+        var satir = new Panel
+        {
+            Location = new Point(20, y),
+            Size = new Size(610, 48),
+            BackColor = Tema.Kart,
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+        satir.Resize += (_, _) => satir.Invalidate();
+        satir.Paint += (_, e) =>
+        {
+            using var kalem = new Pen(Tema.Kenar);
+            e.Graphics.DrawLine(kalem, 0, satir.Height - 1, satir.Width, satir.Height - 1);
+        };
+
+        Color renk = Metinler.DersRengi(d.Durum);
+        satir.Controls.Add(new Label { Text = d.BaslangicZamani.ToString("HH:mm"), Font = Tema.GovdeKalin, ForeColor = Tema.Birincil, AutoSize = true, Location = new Point(0, 4) });
+        satir.Controls.Add(new Label { Text = d.BaslangicZamani.ToString("dd MMM"), Font = Tema.Kucuk, ForeColor = Tema.SolukYazi, AutoSize = true, Location = new Point(0, 24) });
+        satir.Controls.Add(new Label
+        {
+            Text = aciklama,
+            ForeColor = Tema.Yazi,
+            Size = new Size(400, 22),
+            Location = new Point(76, 13),
+            AutoEllipsis = true,
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        });
+        satir.Controls.Add(new Label
+        {
+            Text = Metinler.DersDurumuMetni(d.Durum),
+            Font = Tema.KucukKalin,
+            ForeColor = renk,
+            BackColor = Tema.AcikTon(renk),
+            AutoSize = true,
+            Padding = new Padding(8, 3, 8, 3),
+            Location = new Point(500, 11),
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
+        });
+        return satir;
     }
 
     /// <summary>Rolün açabildiği ekranlara büyük düğmeler.</summary>
@@ -324,14 +322,14 @@ public class AnaSayfa : UserControl
             _ => new[] { "Kursiyerler", "Ders Takvimi", "Ödemeler", "Sınavlar", "Araçlar", "Trafik Asistanı" }
         };
 
-        // Ders listesiyle aynı yükseklikte olsun diye en az 380 piksel
+        // Ders listesiyle aynı yükseklikte olması için en az 380 piksel
         var kart = new KartPanel { Size = new Size(340, Math.Max(380, 70 + hedefler.Length * 52)), Padding = new Padding(20) };
         kart.Controls.Add(new Label { Text = "Hızlı erişim", Font = Tema.AltBaslik, ForeColor = Tema.Yazi, AutoSize = true, Location = new Point(20, 18), BackColor = Tema.Kart });
 
         int y = 60;
         foreach (string hedef in hedefler)
         {
-            Button dugme = Tema.YeniDugme(hedef + "   →", DugmeTuru.Ikincil);
+            Button dugme = Tema.YeniDugme(hedef, DugmeTuru.Ikincil);
             dugme.AutoSize = false;
             dugme.Size = new Size(300, 44);
             dugme.TextAlign = ContentAlignment.MiddleLeft;

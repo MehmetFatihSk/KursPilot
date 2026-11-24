@@ -37,7 +37,7 @@ public sealed class YapayZekaAyarlari
     {
         var bolum = BaglantiAyarlari.Yapilandirma().GetSection("YapayZeka");
 
-        // Öncelik: appsettings.json → ortam değişkeni
+        // Önce appsettings.json, anahtar orada yoksa ortam değişkeni okunur
         string? anahtar = bolum["ApiAnahtari"];
         if (string.IsNullOrWhiteSpace(anahtar))
             anahtar = Environment.GetEnvironmentVariable(AnahtarOrtamDegiskeni);

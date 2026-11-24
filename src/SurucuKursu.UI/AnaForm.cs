@@ -9,8 +9,8 @@ namespace SurucuKursu.UI;
 /// <summary>
 /// Giriş sonrası açılan ana pencere: solda yan menü, üstte başlık çubuğu, ortada seçili ekran.
 /// Menüde yalnızca kullanıcının rolünün yetkili olduğu ekranlar görünür (YetkiMatrisi).
-/// DevExpress'e geçildiğinde: Form → RibbonForm / FluentDesignForm, yan menü → AccordionControl,
-/// ekran alanı → NavigationFrame veya DocumentManager.
+/// DevExpress'e geçildiğinde Form yerine RibbonForm veya FluentDesignForm, yan menü yerine AccordionControl,
+/// ekran alanı yerine NavigationFrame veya DocumentManager kullanılacaktır.
 /// </summary>
 public class AnaForm : Form
 {
@@ -23,7 +23,7 @@ public class AnaForm : Form
 
     private const string AnaSayfaBasligi = "Ana Sayfa";
 
-    // Ekran planı (PLAN.md → "Ekranlar"). Ekranlar yazıldıkça burada ilgili sayfa bağlanır.
+    // Ekran planı (PLAN.md, "Ekranlar" bölümü). Ekranlar yazıldıkça burada ilgili sayfa bağlanır.
     private static readonly EkranTanimi[] Ekranlar =
     {
         new("Kurs", "Kursiyerler", Tema.Simgeler.Kisiler, o => o.YetkisiVar(Yetki.KursiyerGoruntule), o => new KursiyerlerSayfasi(o)),
@@ -103,13 +103,20 @@ public class AnaForm : Form
 
     // ---------- Yan menü ----------
 
+    /// <summary>Yan menü: üstte logo, ortada menü öğeleri, altta kullanıcı kartı.</summary>
     private Panel YanMenuOlustur()
     {
         var yanMenu = new Panel { Dock = DockStyle.Left, Width = 256, BackColor = Tema.YanMenu };
+        yanMenu.Controls.Add(MenuListesi());
+        yanMenu.Controls.Add(Logo());
+        yanMenu.Controls.Add(KullaniciKarti());
+        return yanMenu;
+    }
 
-        // Logo
+    private static Panel Logo()
+    {
         var logo = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Tema.YanMenu };
-        var logoSimge = new Label
+        var simge = new Label
         {
             Text = Tema.Simgeler.Araba,
             Font = Tema.Simge(14F),
@@ -119,11 +126,15 @@ public class AnaForm : Form
             Size = new Size(40, 40),
             Location = new Point(22, 21)
         };
-        var logoYazi = new Label { Text = "KursPilot", Font = new Font(Tema.YaziAilesi + " Semibold", 15F), ForeColor = Color.White, AutoSize = true, Location = new Point(70, 20) };
-        var logoAlt = new Label { Text = "Sürücü kursu yönetimi", Font = Tema.Kucuk, ForeColor = Tema.YanMenuBaslik, AutoSize = true, Location = new Point(72, 46) };
-        logo.Controls.AddRange(new Control[] { logoSimge, logoYazi, logoAlt });
+        var ad = new Label { Text = "KursPilot", Font = new Font(Tema.YaziAilesi + " Semibold", 15F), ForeColor = Color.White, AutoSize = true, Location = new Point(70, 20) };
+        var altYazi = new Label { Text = "Sürücü kursu yönetimi", Font = Tema.Kucuk, ForeColor = Tema.YanMenuBaslik, AutoSize = true, Location = new Point(72, 46) };
+        logo.Controls.AddRange(new Control[] { simge, ad, altYazi });
+        return logo;
+    }
 
-        // Menü öğeleri: Ana Sayfa + rolün görebildiği ekranlar, gruplarıyla
+    /// <summary>Ana Sayfa ve rolün görebildiği ekranlar, gruplarının başlıklarıyla birlikte.</summary>
+    private FlowLayoutPanel MenuListesi()
+    {
         var liste = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -150,8 +161,12 @@ public class AnaForm : Form
             foreach (EkranTanimi ekran in grup)
                 liste.Controls.Add(MenuOgesi(ekran.Simge, ekran.Baslik, () => EkranAc(ekran)));
         }
+        return liste;
+    }
 
-        // Alt kısım: kullanıcı kartı; sağında şifre değiştirme ve oturum kapatma simgeleri
+    /// <summary>Kullanıcı kartı: avatar, ad ve rol; sağında şifre değiştirme ve oturum kapatma simgeleri.</summary>
+    private Panel KullaniciKarti()
+    {
         var kullanici = new Panel { Dock = DockStyle.Bottom, Height = 74, BackColor = Tema.YanMenu };
         kullanici.Paint += (_, e) =>
         {
@@ -164,14 +179,10 @@ public class AnaForm : Form
         Label sifre = SimgeDugmesi(Tema.Simgeler.Anahtar, "Şifremi değiştir", new Point(184, 22), SifreDegistir);
         Label cikis = SimgeDugmesi(Tema.Simgeler.Cikis, "Oturumu kapat", new Point(218, 22), OturumuKapat);
         kullanici.Controls.AddRange(new Control[] { avatar, ad, rol, sifre, cikis });
-
-        yanMenu.Controls.Add(liste);
-        yanMenu.Controls.Add(logo);
-        yanMenu.Controls.Add(kullanici);
-        return yanMenu;
+        return kullanici;
     }
 
-    /// <summary>Yan menü öğelerinin genişliği (dikey kaydırma çubuğu çıkarsa yatay çubuk çıkmasın diye panelden dar).</summary>
+    /// <summary>Yan menü öğelerinin genişliği. Dikey kaydırma çubuğu çıktığında yatay çubuk oluşmaması için panelden dardır.</summary>
     private const int MenuGenisligi = 236;
 
     private MenuDugmesi MenuOgesi(string simge, string baslik, Action tiklaninca)

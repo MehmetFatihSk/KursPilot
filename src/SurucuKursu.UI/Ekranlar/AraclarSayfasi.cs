@@ -214,8 +214,7 @@ public class AracForm : DiyalogFormu
         a.SonBakimTarihi = _sonBakim.Checked ? _sonBakim.Value.Date : null;
         a.Aktif = _aktif.Checked;
 
-        if (_id is null) servisler.Arac.Ekle(a);
-        else servisler.Arac.Guncelle(a);
+        servisler.Arac.EkleVeyaGuncelle(a);
         KaydedilenId = a.Id;
     }
 }

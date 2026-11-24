@@ -34,7 +34,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
     protected override Yetki OkumaYetkisi => Yetki.KursiyerGoruntule;
     protected override Yetki YazmaYetkisi => Yetki.KursiyerYonet;
 
-    /// <summary>Liste ekranı için: sınıf, ödeme ve ders bilgileriyle (kalan borç vb. hesaplanabilsin diye).</summary>
+    /// <summary>Liste ekranı için kayıtlar; kalan borç ve direksiyon saati hesabı için sınıf, ödeme ve ders bilgileri de yüklenir.</summary>
     protected override List<Kursiyer> TumKayitlar() =>
         Repo.Sorgula()
             .Include(k => k.EhliyetSinifi)

@@ -40,12 +40,6 @@ public class OdemeServisi : ServisBase<Odeme>
     protected override List<Odeme> TumKayitlar() =>
         Repo.Sorgula().Include(o => o.Kursiyer).OrderByDescending(o => o.Tarih).ThenByDescending(o => o.Id).ToList();
 
-    public List<Odeme> KursiyerinOdemeleri(int kursiyerId)
-    {
-        YetkiGerekli(OkumaYetkisi);
-        return Repo.Sorgula().Where(o => o.KursiyerId == kursiyerId).OrderBy(o => o.Tarih).ToList();
-    }
-
     /// <summary>Belirli tarih aralığında alınan toplam ödeme (dashboard / rapor için).</summary>
     public decimal ToplamTahsilat(DateTime baslangic, DateTime bitis)
     {
@@ -62,7 +56,7 @@ public class OdemeServisi : ServisBase<Odeme>
     /// <summary>Giriş yapan kursiyerin kendi ödemeleri (en yeni üstte).</summary>
     public List<Odeme> KendiOdemelerim()
     {
-        int kursiyerId = KendiKursiyerId();   // sorgudan önce: kursiyer değilse anlaşılır yetki hatası
+        int kursiyerId = KendiKursiyerId();   // kursiyer değilse sorgudan önce yetki hatası verilir
         return Repo.Sorgula().Where(o => o.KursiyerId == kursiyerId)
                    .OrderByDescending(o => o.Tarih).ThenByDescending(o => o.Id).ToList();
     }
@@ -84,27 +78,9 @@ public class OdemeServisi : ServisBase<Odeme>
             return;
         }
 
-        decimal ucret = kursiyer.EhliyetSinifi?.Ucret ?? 0;
-        decimal odenen = kursiyer.Odemeler.Sum(o => o.Tutar);
-        decimal kalan = Math.Max(0, ucret - odenen);
-        string kalanSatiri = kalan > 0
-            ? $"Kalan borcunuz    : {kalan:N2} TL"
-            : "Kurs ücretinin tamamını ödediniz. Teşekkür ederiz!";
-
-        var mesaj = new EpostaMesaji(adres, "KursPilot – Ödemeniz alındı",
-            $"Merhaba {kursiyer.Ad},\r\n\r\n" +
-            $"{odeme.Tarih:dd.MM.yyyy} tarihli {odeme.Tutar:N2} TL tutarındaki ödemeniz alınmıştır. " +
-            "Ödemeniz için teşekkür ederiz.\r\n\r\n" +
-            $"Ödeme tipi        : {OdemeTipiMetni(odeme.OdemeTipi)}\r\n" +
-            $"Kurs ücreti       : {ucret:N2} TL\r\n" +
-            $"Toplam ödenen     : {odenen:N2} TL\r\n" +
-            $"{kalanSatiri}\r\n\r\n" +
-            "Ödeme geçmişinizi uygulamada \"Ödemelerim\" ekranından görebilirsiniz.\r\n\r\n" +
-            "KursPilot Sürücü Kursu");
-
         try
         {
-            _eposta.Gonder(mesaj);
+            _eposta.Gonder(new EpostaMesaji(adres, "KursPilot – Ödemeniz alındı", TesekkurMetni(kursiyer, odeme)));
             SonBilgilendirme = $"Bilgilendirme e-postası gönderildi: {adres}" +
                                (_eposta.GercekGonderim ? "" : " (test modu: Postalar klasörüne yazıldı)");
         }
@@ -113,6 +89,27 @@ public class OdemeServisi : ServisBase<Odeme>
             // Ödeme kaydedildi; e-posta sorunu ödemeyi geçersiz kılmaz
             SonBilgilendirme = "Ödeme kaydedildi ancak bilgilendirme e-postası gönderilemedi: " + ex.Message;
         }
+    }
+
+    /// <summary>Teşekkür e-postasının metni: ödenen tutar, toplam ödenen ve kalan borç.</summary>
+    private static string TesekkurMetni(Kursiyer kursiyer, Odeme odeme)
+    {
+        decimal ucret = kursiyer.EhliyetSinifi?.Ucret ?? 0;
+        decimal odenen = kursiyer.Odemeler.Sum(o => o.Tutar);
+        decimal kalan = Math.Max(0, ucret - odenen);
+        string kalanSatiri = kalan > 0
+            ? $"Kalan borcunuz    : {kalan:N2} TL"
+            : "Kurs ücretinin tamamını ödediniz. Teşekkür ederiz!";
+
+        return $"Merhaba {kursiyer.Ad},\r\n\r\n" +
+               $"{odeme.Tarih:dd.MM.yyyy} tarihli {odeme.Tutar:N2} TL tutarındaki ödemeniz alınmıştır. " +
+               "Ödemeniz için teşekkür ederiz.\r\n\r\n" +
+               $"Ödeme tipi        : {OdemeTipiMetni(odeme.OdemeTipi)}\r\n" +
+               $"Kurs ücreti       : {ucret:N2} TL\r\n" +
+               $"Toplam ödenen     : {odenen:N2} TL\r\n" +
+               $"{kalanSatiri}\r\n\r\n" +
+               "Ödeme geçmişinizi uygulamada \"Ödemelerim\" ekranından görebilirsiniz.\r\n\r\n" +
+               "KursPilot Sürücü Kursu";
     }
 
     /// <summary>Önce kursiyerin doğrulanmış hesap e-postası, yoksa kursiyer kaydındaki e-posta.</summary>

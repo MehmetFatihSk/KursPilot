@@ -20,6 +20,25 @@ public sealed class OdemeSatiri
     [DisplayName("Ödeme Tipi")] public string Tip { get; init; } = "";
     [DisplayName("Açıklama")] public string Aciklama { get; init; } = "";
 
+    /// <summary>Ödeme listelerinde ortak sütun biçimi: tarih biçimi ve sağa yaslı, kalın, yeşil tutar.</summary>
+    public static void SutunlariBicimle(DataGridView tablo)
+    {
+        tablo.Columns[nameof(Tarih)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
+        DataGridViewCellStyle tutar = tablo.Columns[nameof(Tutar)]!.DefaultCellStyle;
+        tutar.Alignment = DataGridViewContentAlignment.MiddleRight;
+        tutar.ForeColor = Tema.Basari;
+        tutar.Font = Tema.GovdeKalin;
+    }
+
+    /// <summary>Ödeme tipi sütunundaki rozetin rengi; diğer sütunlar rozetsizdir.</summary>
+    public static Color? RozetRengi(string sutunAdi, OdemeSatiri satir) =>
+        sutunAdi != nameof(Tip) ? null : satir.TipDegeri switch
+        {
+            OdemeTipi.KrediKarti => Tema.Mor,
+            OdemeTipi.Havale => Tema.Birincil,
+            _ => Tema.Basari
+        };
+
     public static OdemeSatiri Olustur(Odeme o) => new()
     {
         Id = o.Id,
@@ -89,23 +108,13 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
 
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
-        tablo.Columns[nameof(OdemeSatiri.Tarih)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
+        OdemeSatiri.SutunlariBicimle(tablo);
         tablo.Columns[nameof(OdemeSatiri.Tarih)]!.FillWeight = 70;
         tablo.Columns[nameof(OdemeSatiri.Kursiyer)]!.DefaultCellStyle.Font = Tema.GovdeKalin;
-        DataGridViewColumn tutar = tablo.Columns[nameof(OdemeSatiri.Tutar)]!;
-        tutar.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        tutar.DefaultCellStyle.ForeColor = Tema.Basari;
-        tutar.DefaultCellStyle.Font = Tema.GovdeKalin;
         tablo.Columns[nameof(OdemeSatiri.Aciklama)]!.FillWeight = 150;
     }
 
-    protected override Color? RozetRengi(string sutunAdi, OdemeSatiri satir) =>
-        sutunAdi != nameof(OdemeSatiri.Tip) ? null : satir.TipDegeri switch
-        {
-            OdemeTipi.KrediKarti => Tema.Mor,
-            OdemeTipi.Havale => Tema.Birincil,
-            _ => Tema.Basari
-        };
+    protected override Color? RozetRengi(string sutunAdi, OdemeSatiri satir) => OdemeSatiri.RozetRengi(sutunAdi, satir);
 
     protected override void SatirAc(OdemeSatiri satir)
     {
@@ -151,7 +160,7 @@ public class OdemeForm : DiyalogFormu
     private readonly ComboBox _tip;
     private readonly TextBox _aciklama;
 
-    /// <summary>Kursiyer Id → kalan borç (düzenlenen ödeme hariç).</summary>
+    /// <summary>Kursiyer Id'sine göre kurs ücreti ve ödenen tutar (düzenlenen ödeme hariç).</summary>
     private readonly Dictionary<int, (decimal Ucret, decimal Odenen)> _borclar = new();
 
     public OdemeForm(Oturum oturum, int? odemeId, int? kursiyerId = null)
@@ -238,10 +247,7 @@ public class OdemeForm : DiyalogFormu
         o.Aciklama = _aciklama.Text;
 
         // Masada alınan ödeme: para POS cihazından veya nakit alınmıştır, uygulama yalnızca kaydeder
-        if (_odemeId is null)
-            servisler.Odeme.Ekle(o);
-        else
-            servisler.Odeme.Guncelle(o);
+        servisler.Odeme.EkleVeyaGuncelle(o);
         KaydedilenId = o.Id;
         Bilgilendirme = servisler.Odeme.SonBilgilendirme;
     }

@@ -15,7 +15,7 @@ public class Arac : BaseEntity
         get => _plaka;
         set
         {
-            // "34 abc 123" → "34ABC123" biçiminde saklanır
+            // "34 abc 123" girişi "34ABC123" biçiminde saklanır
             string temiz = Dogrula.ZorunluMetin(value, "Plaka", 15).Replace(" ", "").ToUpperInvariant();
             if (temiz.Length < 5 || !char.IsDigit(temiz[0]) || !char.IsDigit(temiz[1]))
                 throw new DogrulamaException("Plaka", "Plaka il kodu ile başlamalıdır (örn. 34ABC123).");

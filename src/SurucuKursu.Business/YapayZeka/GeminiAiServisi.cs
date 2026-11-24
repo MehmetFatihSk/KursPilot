@@ -51,7 +51,7 @@ public sealed class GeminiAiServisi : IAiServisi
         {
             Content = JsonContent.Create(govde)
         };
-        // Anahtar URL'de değil başlıkta gönderilir (loglarda görünmesin)
+        // Anahtar, loglarda görünmemesi için URL yerine istek başlığında gönderilir
         istek.Headers.Add("x-goog-api-key", _ayarlar.ApiAnahtari);
 
         HttpResponseMessage yanit;

@@ -9,9 +9,9 @@ namespace SurucuKursu.UI.Ekranlar;
 
 /// <summary>
 /// Haftalık ders takvimi.
-///  • Yönetici / sekreter ("Ders Takvimi"): tüm dersler, eğitmene göre süzme, ders planlama
+///  - Yönetici / sekreter ("Ders Takvimi"): tüm dersler, eğitmene göre süzme, ders planlama
 ///    (düğme veya boş saate çift tıklama).
-///  • Eğitmen ("Derslerim"): yalnızca kendi dersleri; derse tıklayıp tamamlar ve değerlendirir.
+///  - Eğitmen ("Derslerim"): yalnızca kendi dersleri; derse tıklanarak tamamlanır ve değerlendirilir.
 /// </summary>
 public class DersTakvimiSayfasi : UserControl
 {
@@ -33,48 +33,38 @@ public class DersTakvimiSayfasi : UserControl
         BackColor = Tema.Arkaplan;
         Font = Tema.Govde;
 
-        // --- Üst kart: hafta gezinme | filtre, açıklama | planla ---
-        Button onceki = Tema.YeniDugme("‹", DugmeTuru.Ikincil);
-        Button bugun = Tema.YeniDugme("Bugün", DugmeTuru.Ikincil);
-        Button sonraki = Tema.YeniDugme("›", DugmeTuru.Ikincil);
-        foreach (Button ok in new[] { onceki, sonraki })
-        {
-            ok.AutoSize = false;
-            ok.MinimumSize = Size.Empty;
-            ok.Size = new Size(40, 36);
-            ok.Padding = Padding.Empty;
-            ok.Font = Tema.AltBaslik;
-        }
-        onceki.Click += (_, _) => HaftaDegistir(-7);
-        sonraki.Click += (_, _) => HaftaDegistir(7);
-        bugun.Click += (_, _) => { _takvim!.HaftaBasi = DateTime.Today; Yukle(); };
-        bugun.Margin = sonraki.Margin = new Padding(6, 0, 0, 0);
-
         _haftaEtiketi = new Label { AutoSize = true, Font = Tema.AltBaslik, ForeColor = Tema.Yazi, Margin = new Padding(16, 6, 0, 0) };
+        _ozet = new Label { Dock = DockStyle.Fill, ForeColor = Tema.SolukYazi, Font = Tema.Kucuk, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0) };
+        _takvim = new HaftalikTakvim { Dock = DockStyle.Fill };
+        _takvim.OgeTiklandi += oge => DersAc(oge.Id);
+        if (_planlayabilir)
+            _takvim.BosSaatSecildi += zaman => Planla(zaman);
+        if (!sadeceKendi)
+        {
+            _egitmenFiltresi = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            _egitmenFiltresi.SelectedIndexChanged += (_, _) => Yukle();
+        }
+
+        Controls.Add(TakvimKarti());
+        Controls.Add(new Panel { Dock = DockStyle.Top, Height = 16 });
+        Controls.Add(UstKart());
+    }
+
+    /// <summary>Üst kart: solda hafta gezinme ve hafta başlığı, sağda eğitmen filtresi ve "Ders Planla".</summary>
+    private KartPanel UstKart()
+    {
+        Button onceki = OkDugmesi(Tema.Simgeler.Geri, -7);
+        Button sonraki = OkDugmesi(Tema.Simgeler.Ileri, 7);
+        Button bugun = Tema.YeniDugme("Bugün", DugmeTuru.Ikincil);
+        bugun.Click += (_, _) => { _takvim.HaftaBasi = DateTime.Today; Yukle(); };
+        bugun.Margin = sonraki.Margin = new Padding(6, 0, 0, 0);
 
         var sol = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Dock = DockStyle.Fill, Margin = new Padding(0) };
         sol.Controls.AddRange(new Control[] { onceki, bugun, sonraki, _haftaEtiketi });
 
         var sag = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = new Padding(0) };
-
-        // Renk açıklaması (alt satırda, özetin sağında)
-        var aciklama = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
-        foreach (DersDurumu durum in new[] { DersDurumu.Planlandi, DersDurumu.Tamamlandi, DersDurumu.Gelmedi, DersDurumu.IptalEdildi })
-            aciklama.Controls.Add(new Label
-            {
-                Text = "●  " + Metinler.DersDurumuMetni(durum),
-                ForeColor = Metinler.DersRengi(durum),
-                Font = Tema.KucukKalin,
-                AutoSize = true,
-                Margin = new Padding(0, 0, 14, 0)
-            });
-
-        if (!sadeceKendi)
-        {
-            _egitmenFiltresi = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            _egitmenFiltresi.SelectedIndexChanged += (_, _) => Yukle();
+        if (_egitmenFiltresi is not null)
             sag.Controls.Add(new KutuCercevesi(_egitmenFiltresi) { Width = 190, Margin = new Padding(4, 0, 8, 0) });
-        }
         if (_planlayabilir)
         {
             Button planla = Tema.YeniDugme("+  Ders Planla", DugmeTuru.Birincil);
@@ -82,31 +72,56 @@ public class DersTakvimiSayfasi : UserControl
             sag.Controls.Add(planla);
         }
 
-        var ustDuzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, BackColor = Tema.Kart };
-        ustDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        ustDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        ustDuzen.Controls.Add(sol, 0, 0);
-        ustDuzen.Controls.Add(sag, 1, 0);
-        var ustKart = new KartPanel { Dock = DockStyle.Top, Height = 70, Padding = new Padding(16, 15, 16, 15) };
-        ustKart.Controls.Add(ustDuzen);
+        var duzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, BackColor = Tema.Kart };
+        duzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        duzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        duzen.Controls.Add(sol, 0, 0);
+        duzen.Controls.Add(sag, 1, 0);
+        var kart = new KartPanel { Dock = DockStyle.Top, Height = 70, Padding = new Padding(16, 15, 16, 15) };
+        kart.Controls.Add(duzen);
+        return kart;
+    }
 
-        // --- Takvim kartı ---
-        _takvim = new HaftalikTakvim { Dock = DockStyle.Fill };
-        _takvim.OgeTiklandi += oge => DersAc(oge.Id);
-        if (_planlayabilir)
-            _takvim.BosSaatSecildi += zaman => Planla(zaman);
+    /// <summary>Haftayı verilen gün kadar ileri veya geri alan simgeli kare düğme.</summary>
+    private Button OkDugmesi(string simge, int gun)
+    {
+        Button dugme = Tema.YeniDugme(simge, DugmeTuru.Ikincil);
+        dugme.AutoSize = false;
+        dugme.MinimumSize = Size.Empty;
+        dugme.Size = new Size(40, 36);
+        dugme.Padding = Padding.Empty;
+        dugme.Font = Tema.Simge(10F);
+        dugme.Click += (_, _) => HaftaDegistir(gun);
+        return dugme;
+    }
 
-        _ozet = new Label { Dock = DockStyle.Fill, ForeColor = Tema.SolukYazi, Font = Tema.Kucuk, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0) };
+    /// <summary>Takvim kartı: haftalık takvim, altında haftanın özeti ve durum renklerinin açıklaması.</summary>
+    private KartPanel TakvimKarti()
+    {
         var altSatir = new Panel { Dock = DockStyle.Bottom, Height = 32 };
         altSatir.Controls.Add(_ozet);
-        altSatir.Controls.Add(aciklama);
-        var takvimKarti = new KartPanel { Dock = DockStyle.Fill, Padding = new Padding(12, 12, 12, 4) };
-        takvimKarti.Controls.Add(_takvim);
-        takvimKarti.Controls.Add(altSatir);
+        altSatir.Controls.Add(RenkAciklamasi());
 
-        Controls.Add(takvimKarti);
-        Controls.Add(new Panel { Dock = DockStyle.Top, Height = 16 });
-        Controls.Add(ustKart);
+        var kart = new KartPanel { Dock = DockStyle.Fill, Padding = new Padding(12, 12, 12, 4) };
+        kart.Controls.Add(_takvim);
+        kart.Controls.Add(altSatir);
+        return kart;
+    }
+
+    /// <summary>Her ders durumunun adı, takvimdeki rengiyle yazılır.</summary>
+    private static FlowLayoutPanel RenkAciklamasi()
+    {
+        var panel = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
+        foreach (DersDurumu durum in new[] { DersDurumu.Planlandi, DersDurumu.Tamamlandi, DersDurumu.Gelmedi, DersDurumu.IptalEdildi })
+            panel.Controls.Add(new Label
+            {
+                Text = Metinler.DersDurumuMetni(durum),
+                ForeColor = Metinler.DersRengi(durum),
+                Font = Tema.KucukKalin,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 14, 0)
+            });
+        return panel;
     }
 
     protected override void OnLoad(EventArgs e)
