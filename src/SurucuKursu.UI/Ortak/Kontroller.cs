@@ -170,7 +170,8 @@ public class KutuCercevesi : Panel
             var kirpma = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Kart };
             ic.Dock = DockStyle.None;
             kirpma.Controls.Add(ic);
-            kirpma.Resize += (_, _) => ic.Bounds = new Rectangle(-kenar, (kirpma.Height - ic.Height) / 2,
+            // Yerleşim her değiştiğinde (ilk gösterim, gizli alanın görünür olması, boyut) yeniden hesaplanır
+            kirpma.Layout += (_, _) => ic.Bounds = new Rectangle(-kenar, (kirpma.Height - ic.Height) / 2,
                                                                  kirpma.Width + kenar * 2, ic.Height);
             Controls.Add(kirpma);
         }

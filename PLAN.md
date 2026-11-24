@@ -27,7 +27,7 @@ Bağımlılık yönü: UI → Business → DataAccess → Entities (UI veritaban
 | **Egitmenler** | Id, TcNo, Ad, Soyad, Telefon, Email, IseBaslamaTarihi, Aktif | |
 | **Araclar** | Id, Plaka, Marka, Model, Yil, VitesTipi, SonBakimTarihi, Aktif, EhliyetSinifiId | N–1 EhliyetSinifi |
 | **DireksiyonDersleri** | Id, KursiyerId, EgitmenId, AracId, BaslangicZamani, SureDakika, Durum, Performans (1–5), EgitmenNotu | N–1 Kursiyer / Egitmen / Arac |
-| **Sinavlar** (TPH) | Id, KursiyerId, Tarih, DenemeNo, Tur (discriminator) + Teorik: DogruSayisi / Direksiyon: AracId, Puan, KritikHataVar, HataNotlari | N–1 Kursiyer, N–1 Arac |
+| **Sinavlar** (TPH) | Id, KursiyerId, Tarih, DenemeNo, Tur (discriminator) + Teorik: DogruSayisi / Direksiyon: AracId, Gecti (sınav görevlisinin kararı), HataNotlari | N–1 Kursiyer, N–1 Arac |
 | **Odemeler** | Id, KursiyerId, Tutar, Tarih, OdemeTipi (Nakit/Kart/Havale), Aciklama | N–1 Kursiyer |
 | **Kullanicilar** | Id, KullaniciAdi, SifreHash, Rol (Yonetici/Sekreter/Egitmen/Kursiyer), Aktif, EgitmenId?, KursiyerId? | N–1 Egitmen, N–1 Kursiyer (kişi başına en fazla 1 hesap) |
 
@@ -37,7 +37,7 @@ Tüm tablolarda ayrıca `OlusturmaTarihi` bulunur. Sınavın başarı durumu ve 
 | Kavram | Nerede |
 |---|---|
 | Soyut sınıf + kalıtım | `BaseEntity` → `Kisi` (soyut) → `Kursiyer`, `Egitmen`; `Sinav` (soyut) → `TeorikSinav`, `DireksiyonSinavi`; `ServisBase<T>`, `AsistanBase`, `KisiConfiguration<T>` |
-| Çok biçimlilik | `Sinav.BasariliMi()` her sınav türünde farklı (teorik: puan ≥ 70; direksiyon: kritik hata yok ve puan ≥ 70); `Kisi.RolAdi`; servislerde `override` edilen kontrol adımları |
+| Çok biçimlilik | `Sinav.BasariliMi()` her sınav türünde farklı (teorik: 50 sorudan puan ≥ 70; direksiyon: sınav görevlisinin geçti/kaldı kararı); `Kisi.RolAdi`; servislerde `override` edilen kontrol adımları |
 | Kapsülleme | Property'lerde doğrulama (`Dogrula`: T.C. algoritması, telefon, plaka, aralıklar); `Oturum` yalnızca okunur, `internal` constructor |
 | Interface | `IRepository<T>`, `IServis<T>`, `IAiServisi`, `IEntityTypeConfiguration<T>` |
 | Generic | `Repository<T> where T : BaseEntity`, `ServisBase<T>`, `KisiConfiguration<T> where T : Kisi` |

@@ -81,8 +81,7 @@ public class KursiyerDegerlendirici : AsistanBase
             string ayrinti = sinav switch
             {
                 TeorikSinav t => $"puan {t.Puan} ({t.DogruSayisi}/{TeorikSinav.SoruSayisi} doğru)",
-                DireksiyonSinavi d => $"puan {d.Puan}" + (d.KritikHataVar ? ", KRİTİK HATA" : "") +
-                                      (string.IsNullOrWhiteSpace(d.HataNotlari) ? "" : $", notlar: \"{d.HataNotlari}\""),
+                DireksiyonSinavi d => string.IsNullOrWhiteSpace(d.HataNotlari) ? "görevli kararı" : $"hata notları: \"{d.HataNotlari}\"",
                 _ => ""
             };
             sb.AppendLine($"- {sinav.SinavTuru}, {sinav.DenemeNo}. deneme, {sinav.Tarih:dd.MM.yyyy}: {sinav.SonucMetni}, {ayrinti}");

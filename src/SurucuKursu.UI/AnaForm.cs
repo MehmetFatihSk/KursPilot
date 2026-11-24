@@ -29,10 +29,11 @@ public class AnaForm : Form
         new("Kurs", "Kursiyerler", Tema.Simgeler.Kisiler, o => o.YetkisiVar(Yetki.KursiyerGoruntule), o => new KursiyerlerSayfasi(o)),
         new("Kurs", "Ders Takvimi", Tema.Simgeler.Takvim, o => o.YetkisiVar(Yetki.DersGoruntule), o => new DersTakvimiSayfasi(o, sadeceKendi: false)),
         new("Kurs", "Derslerim", Tema.Simgeler.Takvim, o => o.Rol == KullaniciRolu.Egitmen, o => new DersTakvimiSayfasi(o, sadeceKendi: true)),
-        new("Kurs", "Sınavlar", Tema.Simgeler.Mezuniyet, o => o.YetkisiVar(Yetki.SinavGoruntule)),
+        new("Kurs", "Sınavlar", Tema.Simgeler.Mezuniyet, o => o.YetkisiVar(Yetki.SinavGoruntule), o => new SinavlarSayfasi(o, sadeceKendi: false)),
         new("Kurs", "Ödemeler", Tema.Simgeler.Para, o => o.YetkisiVar(Yetki.OdemeGoruntule), o => new OdemelerSayfasi(o)),
         new("Kurs", "Kursiyer Panelim", Tema.Simgeler.Kisi, o => o.Rol == KullaniciRolu.Kursiyer),
         new("Kurs", "Ödemelerim", Tema.Simgeler.Para, o => o.Rol == KullaniciRolu.Kursiyer, o => new OdemelerimSayfasi(o)),
+        new("Kurs", "Sınavlarım", Tema.Simgeler.Mezuniyet, o => o.Rol == KullaniciRolu.Kursiyer, o => new SinavlarSayfasi(o, sadeceKendi: true)),
 
         new("Tanımlar", "Eğitmenler", Tema.Simgeler.Kisi, o => o.YetkisiVar(Yetki.TanimGoruntule), o => new EgitmenlerSayfasi(o)),
         new("Tanımlar", "Araçlar", Tema.Simgeler.Araba, o => o.YetkisiVar(Yetki.TanimGoruntule), o => new AraclarSayfasi(o)),

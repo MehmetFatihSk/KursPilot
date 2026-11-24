@@ -87,8 +87,8 @@ public static class OrnekVeri
             new TeorikSinav { Kursiyer = zeynep, Tarih = Gun(-15), DenemeNo = 1, DogruSayisi = 42 },
             new TeorikSinav { Kursiyer = can, Tarih = Gun(-15), DenemeNo = 1, DogruSayisi = 30 },
             new TeorikSinav { Kursiyer = ece, Tarih = Gun(-60), DenemeNo = 1, DogruSayisi = 45 },
-            new DireksiyonSinavi { Kursiyer = ece, Arac = honda, Tarih = Gun(-40), DenemeNo = 1, Puan = 80,
-                                   KritikHataVar = true, HataNotlari = "Slalomda koni devirdi." });
+            new DireksiyonSinavi { Kursiyer = ece, Arac = honda, Tarih = Gun(-40), DenemeNo = 1, Gecti = false,
+                                   HataNotlari = "Slalomda koni devirdi." });
 
         // --- Ödemeler (biri bu ay: dashboard'da görünsün) ---
         db.AddRange(

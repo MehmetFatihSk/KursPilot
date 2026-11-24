@@ -422,15 +422,12 @@ namespace SurucuKursu.DataAccess.Migrations
                     b.Property<int>("AracId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Gecti")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("HataNotlari")
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
-
-                    b.Property<bool>("KritikHataVar")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Puan")
-                        .HasColumnType("INTEGER");
 
                     b.HasIndex("AracId");
 

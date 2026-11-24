@@ -31,7 +31,35 @@ public class SinavServisi : ServisBase<Sinav>
     protected override Yetki YazmaYetkisi => Yetki.SinavGir;
 
     protected override List<Sinav> TumKayitlar() =>
-        Repo.Sorgula().Include(s => s.Kursiyer).OrderByDescending(s => s.Tarih).ToList();
+        Repo.Sorgula()
+            .Include(s => s.Kursiyer)
+            .Include(s => ((DireksiyonSinavi)s).Arac)   // yalnızca direksiyon sınavlarında araç vardır
+            .OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id)
+            .ToList();
+
+    /// <summary>Kursiyer hesabıyla giriş yapan kişinin kendi sınavları (yalnızca görüntüleme).</summary>
+    public List<Sinav> KendiSinavlarim()
+    {
+        int kursiyerId = Oturum?.KursiyerId
+            ?? throw new YetkisizIslemException("Bu liste yalnızca kursiyer hesapları içindir.");
+        return Repo.Sorgula()
+            .Include(s => ((DireksiyonSinavi)s).Arac)
+            .Where(s => s.KursiyerId == kursiyerId)
+            .OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Sınav girişi ekranı için kursiyerin sınav özeti: teorik geçildi mi, her türde kaç hak kullanıldı.
+    /// </summary>
+    public (bool TeorikGecti, int TeorikDeneme, bool DireksiyonGecti, int DireksiyonDeneme) SinavOzeti(int kursiyerId)
+    {
+        YetkiGerekli(OkumaYetkisi);
+        List<Sinav> sinavlar = Repo.Sorgula().Where(s => s.KursiyerId == kursiyerId).ToList();
+        var teorik = sinavlar.OfType<TeorikSinav>().ToList();
+        var direksiyon = sinavlar.OfType<DireksiyonSinavi>().ToList();
+        return (teorik.Any(s => s.BasariliMi()), teorik.Count, direksiyon.Any(s => s.BasariliMi()), direksiyon.Count);
+    }
 
     public List<Sinav> KursiyerinSinavlari(int kursiyerId)
     {

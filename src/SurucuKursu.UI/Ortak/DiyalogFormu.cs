@@ -323,6 +323,36 @@ public abstract class DiyalogFormu : Form
     }
 
     /// <summary>Etiketi üstte, kutusu altta olan bir alan ekler ve kutuyu geri döner.</summary>
+    /// <summary>Bir alanı (etiketi ve kutusuyla birlikte) gösterir veya gizler; form boyutu kendiliğinden ayarlanır.</summary>
+    protected void AlaniGoster(Control kontrol, bool gorunur)
+    {
+        Control? hucre = kontrol;
+        while (hucre is not null && hucre.Parent != _alanTablosu)
+            hucre = hucre.Parent;
+        if (hucre is null)
+            return;
+
+        // Not: Visible okunurken form henüz gösterilmemişse hep false döner; bu yüzden karşılaştırma yapılmaz
+        hucre.Visible = gorunur;
+        if (gorunur)
+        {
+            // Gizliyken boyutlanamayan iç kontroller (açılır liste vb.) şimdi yeniden yerleşip çizilsin
+            foreach (Control c in TumAltKontroller(hucre))
+                c.PerformLayout();
+            hucre.Invalidate(true);
+        }
+    }
+
+    private static IEnumerable<Control> TumAltKontroller(Control kok)
+    {
+        foreach (Control c in kok.Controls)
+        {
+            yield return c;
+            foreach (Control alt in TumAltKontroller(c))
+                yield return alt;
+        }
+    }
+
     /// <param name="yukseklik">Kutunun yüksekliği (çok satırlı not alanları için daha büyük verilir).</param>
     /// <param name="tumSatir">Çok sütunlu formda alan tüm satırı kaplasın mı?</param>
     protected T AlanEkle<T>(string etiket, T kontrol, int yukseklik = 38, bool tumSatir = false) where T : Control
@@ -333,9 +363,9 @@ public abstract class DiyalogFormu : Form
         // Tüm satırı kaplayan alan yeni satırda başlar
         if (tumSatir && _konum % _sutunSayisi != 0) _konum += _sutunSayisi - _konum % _sutunSayisi;
 
-        // Son sütun dışındaki hücrelerin sağında 16 piksel boşluk bırakılır
-        bool sonSutun = tumSatir || _konum % _sutunSayisi == _sutunSayisi - 1;
-        var hucre = new Panel { Width = genislik, Height = yukseklik + 30, Margin = new Padding(0, tumSatir ? 12 : 0, sonSutun ? 0 : 16, 6) };
+        // Sütunlar arası 16 piksellik boşluk sütun genişliğinde tanımlıdır (hücrede değil); böylece
+        // bir alan gizlenip diğerleri başka sütuna kaysa da hiçbir kutu daralmaz
+        var hucre = new Panel { Width = genislik, Height = yukseklik + 30, Margin = new Padding(0, tumSatir ? 12 : 0, 0, 6) };
         _konum += tumSatir ? _sutunSayisi : 1;
 
         var etiketKontrolu = new Label { Text = ad, Font = Tema.KucukKalin, ForeColor = Tema.SolukYazi, AutoSize = true, Location = new Point(0, 0) };

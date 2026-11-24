@@ -3,26 +3,18 @@ using SurucuKursu.Entities.Common;
 namespace SurucuKursu.Entities.Entities;
 
 /// <summary>
-/// Uygulamalı direksiyon sınavı. Kritik bir hata (ör. kırmızı ışıkta geçme)
-/// puandan bağımsız olarak sınavı kaybettirir.
+/// Uygulamalı direksiyon sınavı. Puan verilmez: sınav görevlisi kursiyerin geçip geçmediğine
+/// karar verir. Kaldıysa nedeni (yapılan hatalar) isteğe bağlı olarak not edilir.
 /// </summary>
 public class DireksiyonSinavi : Sinav
 {
-    public const int GecmeNotu = 70;
-
-    private int _puan;
     private string? _hataNotlari;
 
     public int AracId { get; set; }
     public Arac? Arac { get; set; }
 
-    public int Puan
-    {
-        get => _puan;
-        set => _puan = Dogrula.Aralik(value, 0, 100, "Sınav puanı");
-    }
-
-    public bool KritikHataVar { get; set; }
+    /// <summary>Sınav görevlisinin kararı.</summary>
+    public bool Gecti { get; set; }
 
     public string? HataNotlari
     {
@@ -32,5 +24,6 @@ public class DireksiyonSinavi : Sinav
 
     public override string SinavTuru => "Direksiyon Sınavı";
 
-    public override bool BasariliMi() => !KritikHataVar && Puan >= GecmeNotu;
+    /// <summary>Teorik sınavda başarı puana göre hesaplanır; direksiyonda görevlinin kararıdır (çok biçimlilik).</summary>
+    public override bool BasariliMi() => Gecti;
 }
