@@ -17,6 +17,7 @@ public class SurucuKursuDbContext : DbContext
     public DbSet<Sinav> Sinavlar => Set<Sinav>();
     public DbSet<Odeme> Odemeler => Set<Odeme>();
     public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
+    public DbSet<DogrulamaKodu> DogrulamaKodlari => Set<DogrulamaKodu>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

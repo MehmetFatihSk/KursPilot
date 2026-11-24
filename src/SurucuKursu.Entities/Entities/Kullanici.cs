@@ -20,6 +20,18 @@ public class Kullanici : BaseEntity
 
     public string SifreHash { get; set; } = string.Empty;
 
+    private string? _email;
+
+    /// <summary>Şifre belirleme ve "şifremi unuttum" kodlarının gönderildiği adres.</summary>
+    public string? Email
+    {
+        get => _email;
+        set => _email = Dogrula.Email(value);
+    }
+
+    /// <summary>Kullanıcı, e-postasına gelen kodu girerek adresin kendisine ait olduğunu kanıtladı mı?</summary>
+    public bool EmailDogrulandi { get; set; }
+
     public KullaniciRolu Rol { get; set; } = KullaniciRolu.Sekreter;
 
     public bool Aktif { get; set; } = true;

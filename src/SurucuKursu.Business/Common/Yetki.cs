@@ -20,7 +20,10 @@ public enum Yetki
     TanimGoruntule,
     /// <summary>Eğitmen, araç ve ehliyet sınıfı ekleme/düzenleme/silme.</summary>
     TanimYonet,
+    /// <summary>Tüm hesaplar: personel (yönetici, sekreter, eğitmen) ve kursiyer hesapları.</summary>
     KullaniciYonet,
+    /// <summary>Yalnızca kursiyer hesapları: açma, kod gönderme, aktif/pasif yapma.</summary>
+    KursiyerHesabiYonet,
     RaporGoruntule,
     AiKursiyerDegerlendirme,
     AiTrafikAsistani
@@ -45,6 +48,7 @@ public static class YetkiMatrisi
             Yetki.OdemeGoruntule, Yetki.OdemeAl,
             Yetki.TanimGoruntule,
             Yetki.RaporGoruntule,
+            Yetki.KursiyerHesabiYonet,   // kaydı yapan sekreter hesabı da açar; personel hesaplarına dokunamaz
             Yetki.AiTrafikAsistani
         },
 

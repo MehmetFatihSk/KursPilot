@@ -115,6 +115,44 @@ namespace SurucuKursu.DataAccess.Migrations
                     b.ToTable("DireksiyonDersleri", (string)null);
                 });
 
+            modelBuilder.Entity("SurucuKursu.Entities.Entities.DogrulamaKodu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Amac")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HataliDeneme")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KodHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Kullanildi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SonKullanmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId", "Kullanildi");
+
+                    b.ToTable("DogrulamaKodlari", (string)null);
+                });
+
             modelBuilder.Entity("SurucuKursu.Entities.Entities.Egitmen", b =>
                 {
                     b.Property<int>("Id")
@@ -207,6 +245,13 @@ namespace SurucuKursu.DataAccess.Migrations
                     b.Property<int?>("EgitmenId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EmailDogrulandi")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("KullaniciAdi")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -232,6 +277,8 @@ namespace SurucuKursu.DataAccess.Migrations
 
                     b.HasIndex("EgitmenId")
                         .IsUnique();
+
+                    b.HasIndex("Email");
 
                     b.HasIndex("KullaniciAdi")
                         .IsUnique();
@@ -436,6 +483,17 @@ namespace SurucuKursu.DataAccess.Migrations
                     b.Navigation("Egitmen");
 
                     b.Navigation("Kursiyer");
+                });
+
+            modelBuilder.Entity("SurucuKursu.Entities.Entities.DogrulamaKodu", b =>
+                {
+                    b.HasOne("SurucuKursu.Entities.Entities.Kullanici", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("SurucuKursu.Entities.Entities.Kullanici", b =>

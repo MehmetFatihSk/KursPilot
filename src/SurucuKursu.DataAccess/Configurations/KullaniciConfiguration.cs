@@ -13,6 +13,8 @@ public class KullaniciConfiguration : IEntityTypeConfiguration<Kullanici>
         builder.Property(k => k.KullaniciAdi).HasMaxLength(30).IsRequired();
         builder.HasIndex(k => k.KullaniciAdi).IsUnique();
         builder.Property(k => k.SifreHash).HasMaxLength(200).IsRequired();
+        builder.Property(k => k.Email).HasMaxLength(100);
+        builder.HasIndex(k => k.Email);
         builder.Property(k => k.Rol).HasConversion<string>().HasMaxLength(20);
 
         builder.HasOne(k => k.Egitmen).WithMany().HasForeignKey(k => k.EgitmenId);

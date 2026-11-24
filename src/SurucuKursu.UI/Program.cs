@@ -1,4 +1,6 @@
 using SurucuKursu.Business;
+using SurucuKursu.UI.Formlar;
+using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI;
 
@@ -16,11 +18,43 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Veritabanı hazırlanamadı:\n{ex.Message}", "KursPilot",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Mesaj.Hata(ex);
             return;
         }
 
-        Application.Run(new AnaForm());
+        // İlk açılış: hiç kullanıcı yoksa önce ilk yönetici oluşturulur
+        if (!IlkKurulumuTamamla())
+            return;
+
+        // Giriş → ana form döngüsü: "Oturumu Kapat" denirse tekrar giriş ekranı gelir
+        while (true)
+        {
+            using var giris = new GirisForm();
+            if (giris.ShowDialog() != DialogResult.OK || giris.Oturum is null)
+                return;
+
+            using var anaForm = new AnaForm(giris.Oturum);
+            Application.Run(anaForm);
+
+            if (!anaForm.OturumKapatildi)
+                return;
+        }
+    }
+
+    /// <summary>Kullanıcı varsa hiçbir şey yapmaz; yoksa ilk yönetici ekranını gösterir.</summary>
+    private static bool IlkKurulumuTamamla()
+    {
+        using (var servisler = new Servisler())
+        {
+            if (!servisler.Kullanici.HicKullaniciYokMu())
+                return true;
+        }
+
+        using var form = new IlkYoneticiForm();
+        if (form.ShowDialog() != DialogResult.OK)
+            return false;
+
+        Mesaj.Bilgi($"Yönetici hesabı oluşturuldu: {form.OlusturulanKullaniciAdi}\nŞimdi bu hesapla giriş yapabilirsiniz.");
+        return true;
     }
 }

@@ -36,3 +36,12 @@ public enum KullaniciRolu
     Egitmen = 3,
     Kursiyer = 4
 }
+
+/// <summary>E-postayla gönderilen kodun ne için olduğu.</summary>
+public enum KodAmaci
+{
+    /// <summary>Yeni açılan hesap: kullanıcı ilk şifresini kendisi belirler.</summary>
+    HesapEtkinlestirme = 1,
+    /// <summary>"Şifremi unuttum" veya yöneticinin gönderdiği sıfırlama kodu.</summary>
+    SifreSifirlama = 2
+}

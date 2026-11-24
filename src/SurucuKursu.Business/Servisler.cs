@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SurucuKursu.Business.Common;
+using SurucuKursu.Business.Eposta;
 using SurucuKursu.Business.Services;
 using SurucuKursu.DataAccess;
 using SurucuKursu.DataAccess.Repositories;
@@ -60,8 +61,10 @@ public sealed class Servisler : IDisposable
 
     public OdemeServisi Odeme => _odeme ??= new(Repo<E.Odeme>(), Repo<E.Kursiyer>(), Oturum);
 
+    // E-posta servisi ayarlara göre seçilir (Gmail/SMTP veya test klasörü) ve servise dışarıdan verilir
     public KullaniciServisi Kullanici => _kullanici ??= new(
-        Repo<E.Kullanici>(), Repo<E.Egitmen>(), Repo<E.Kursiyer>(), Oturum);
+        Repo<E.Kullanici>(), Repo<E.Egitmen>(), Repo<E.Kursiyer>(), Repo<E.DogrulamaKodu>(),
+        EpostaFabrikasi.Olustur(), Oturum);
 
     private Repository<T> Repo<T>() where T : BaseEntity => new(_context);
 
