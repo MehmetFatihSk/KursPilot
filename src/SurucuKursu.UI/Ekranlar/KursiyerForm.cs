@@ -27,7 +27,7 @@ public class KursiyerForm : DiyalogFormu
     private readonly ComboBox _durum;
 
     public KursiyerForm(Oturum oturum, int? kursiyerId, bool saltOkunur)
-        : base(kursiyerId is null ? "Yeni kursiyer" : saltOkunur ? "Kursiyer bilgileri" : "Kursiyeri düzenle", "Kaydet", sutunSayisi: 2)
+        : base(kursiyerId is null ? "Yeni kursiyer" : saltOkunur ? "Kursiyer bilgileri" : "Kursiyeri düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Kisiler)
     {
         _oturum = oturum;
         _kursiyerId = kursiyerId;
@@ -51,6 +51,17 @@ public class KursiyerForm : DiyalogFormu
         // Kayıtlı kursiyer için giriş hesabı açma / kod gönderme (yönetici ve sekreter)
         if (kursiyerId is int id && oturum.YetkisiVar(Yetki.KursiyerHesabiYonet))
             EkDugmeEkle("Giriş Hesabı", () => GirisHesabi(id));
+
+        // Kayıtlı kursiyerden doğrudan ödeme alma (yönetici ve sekreter)
+        if (kursiyerId is int kid && oturum.YetkisiVar(Yetki.OdemeAl))
+            EkDugmeEkle("Ödeme Al", () => OdemeAl(kid));
+    }
+
+    private void OdemeAl(int kursiyerId)
+    {
+        using var form = new OdemeForm(_oturum, null, kursiyerId);
+        if (form.ShowDialog(this) == DialogResult.OK)
+            Mesaj.Bilgi("Ödeme kaydedildi." + (form.Bilgilendirme is null ? "" : "\n\n" + form.Bilgilendirme));
     }
 
     private void GirisHesabi(int kursiyerId)

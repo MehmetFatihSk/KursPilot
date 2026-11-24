@@ -86,6 +86,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
         Repo.Ekle(varlik);
         Kaydet();
         KayitSonrasi(varlik);
+        EklemeSonrasi(varlik);
     }
 
     protected void GuncelleIslemi(T varlik)
@@ -111,6 +112,9 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
     protected virtual void SilmeOncesiKontrol(T varlik) { }
 
     protected virtual void KayitSonrasi(T varlik) { }
+
+    /// <summary>Yalnızca yeni kayıt eklendikten sonra (ör. ödeme sonrası teşekkür e-postası).</summary>
+    protected virtual void EklemeSonrasi(T varlik) { }
 
     /// <summary>
     /// Değişiklikleri yazar. Veritabanı hatasını kullanıcıya anlaşılır bir mesajla iletir

@@ -59,7 +59,7 @@ public sealed class Servisler : IDisposable
     public SinavServisi Sinav => _sinav ??= new(
         Repo<E.Sinav>(), Repo<E.Kursiyer>(), Repo<E.Arac>(), Oturum);
 
-    public OdemeServisi Odeme => _odeme ??= new(Repo<E.Odeme>(), Repo<E.Kursiyer>(), Oturum);
+    public OdemeServisi Odeme => _odeme ??= new(Repo<E.Odeme>(), Repo<E.Kursiyer>(), Repo<E.Kullanici>(), EpostaFabrikasi.Olustur(), Oturum);
 
     // E-posta servisi ayarlara göre seçilir (Gmail/SMTP veya test klasörü) ve servise dışarıdan verilir
     public KullaniciServisi Kullanici => _kullanici ??= new(

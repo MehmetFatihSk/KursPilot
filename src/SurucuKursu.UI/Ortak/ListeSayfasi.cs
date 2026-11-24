@@ -98,6 +98,9 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
     /// <summary>Satıra çift tıklanınca (genellikle düzenle veya görüntüle).</summary>
     protected virtual void SatirAc(TSatir satir) { }
 
+    /// <summary>Tablonun altındaki özet metni (ör. "6 ödeme · Toplam 34.000 ₺").</summary>
+    protected virtual string SayacMetni(List<TSatir> satirlar) => $"{satirlar.Count} {KayitAdi} listeleniyor";
+
     /// <summary>Yenilemeden sonra aynı satırı yeniden seçmek için (ör. Id karşılaştırması).</summary>
     protected virtual bool AyniKayit(TSatir a, TSatir b) => a.Equals(b);
 
@@ -138,7 +141,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
     /// <summary>Arama kutusunun yanına ek kontrol (ör. filtre kutusu) ekler.</summary>
     protected void AracEkle(Control kontrol)
     {
-        kontrol.Margin = new Padding(12, 9, 0, 0);
+        kontrol.Margin = new Padding(12, kontrol is CheckBox ? 9 : 0, 0, 0);   // onay kutuları dikeyde ortalanır
         kontrol.ForeColor = Tema.Yazi;
         kontrol.Cursor = Cursors.Hand;
         _filtreler.Controls.Add(kontrol);
@@ -153,7 +156,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
             using var servisler = new Servisler(Oturum);
             List<TSatir> satirlar = SatirlariGetir(servisler, _arama.Text.Trim());
             Tablo.DataSource = satirlar;
-            _sayac.Text = $"{satirlar.Count} {KayitAdi} listeleniyor";
+            _sayac.Text = SayacMetni(satirlar);
 
             secilecek ??= onceki is null ? null : s => AyniKayit(s, onceki);
             if (secilecek is not null)

@@ -5,6 +5,23 @@ namespace SurucuKursu.UI.Ortak;
 /// <summary>Enum değerlerinin ve sayıların ekranda görünen Türkçe karşılıkları.</summary>
 public static class Metinler
 {
+    public static string DersDurumuMetni(DersDurumu durum) => durum switch
+    {
+        DersDurumu.Tamamlandi => "Tamamlandı",
+        DersDurumu.IptalEdildi => "İptal edildi",
+        DersDurumu.Gelmedi => "Gelmedi",
+        _ => "Planlandı"
+    };
+
+    /// <summary>Takvimde ve listelerde ders durumunun rengi.</summary>
+    public static Color DersRengi(DersDurumu durum) => durum switch
+    {
+        DersDurumu.Tamamlandi => Tema.Basari,
+        DersDurumu.IptalEdildi => Tema.Gri,
+        DersDurumu.Gelmedi => Tema.Tehlike,
+        _ => Tema.Birincil
+    };
+
     public static string Durum(KursiyerDurumu durum) => durum switch
     {
         KursiyerDurumu.Aktif => "Aktif",
@@ -35,6 +52,16 @@ public static class Metinler
     {
         public override string ToString() => Metin;
     }
+
+    public static string OdemeTipiMetni(OdemeTipi tip) => tip switch
+    {
+        Entities.Enums.OdemeTipi.KrediKarti => "Kredi Kartı (POS)",
+        Entities.Enums.OdemeTipi.Havale => "Havale / EFT",
+        _ => "Nakit"
+    };
+
+    public static Secenek<OdemeTipi>[] OdemeTipiSecenekleri() =>
+        Enum.GetValues<OdemeTipi>().Select(t => new Secenek<OdemeTipi>(OdemeTipiMetni(t), t)).ToArray();
 
     public static Secenek<VitesTipi>[] VitesSecenekleri() =>
         Enum.GetValues<VitesTipi>().Select(v => new Secenek<VitesTipi>(Vites(v), v)).ToArray();

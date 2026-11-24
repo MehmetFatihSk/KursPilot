@@ -66,6 +66,7 @@ public static class Tema
         public const string Uyari = "";
         public const string Saat = "";
         public const string Para = "";
+        public const string Yildiz = "";
     }
 
     // --- Kontrol biçimleri ---

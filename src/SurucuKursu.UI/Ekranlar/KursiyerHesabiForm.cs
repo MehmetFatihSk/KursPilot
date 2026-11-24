@@ -17,7 +17,8 @@ public class KursiyerHesabiForm : DiyalogFormu
     private readonly Kullanici? _hesap;
     private readonly TextBox _email;
 
-    public KursiyerHesabiForm(Oturum oturum, int kursiyerId) : base("Giriş hesabı", "Kod Gönder")
+    public KursiyerHesabiForm(Oturum oturum, int kursiyerId)
+        : base("Giriş hesabı", "Kod Gönder", sutunSayisi: 2, simge: Tema.Simgeler.Anahtar)
     {
         _oturum = oturum;
         _kursiyerId = kursiyerId;
@@ -26,26 +27,27 @@ public class KursiyerHesabiForm : DiyalogFormu
         Kursiyer kursiyer = servisler.Kursiyer.Getir(kursiyerId);
         _hesap = servisler.Kullanici.KursiyerHesabi(kursiyerId);
 
-        _email = AlanEkle("E-posta", new TextBox { Text = _hesap?.Email ?? kursiyer.Email ?? "" });
-
+        BilgiSatiriEkle("Kursiyer", kursiyer.AdSoyad);
         if (_hesap is null)
         {
             TamamDugmesi.Text = "Hesabı Aç ve Kod Gönder";
-            AltBaslikYaz($"{kursiyer.AdSoyad} için henüz giriş hesabı yok.\n" +
-                         $"Kullanıcı adı T.C. Kimlik No olacak: {kursiyer.TcNo}\n" +
-                         "Kursiyerin e-postasına şifresini kendisinin belirleyeceği bir kod gönderilir.");
+            AltBaslikYaz("Kursiyerin e-postasına, şifresini kendisinin belirleyeceği bir kod gönderilir.");
+            BilgiSatiriEkle("Kullanıcı adı", $"{kursiyer.TcNo}  (T.C. Kimlik No)");
+            BilgiSatiriEkle("Hesap", "Henüz açılmadı", Tema.Gri);
         }
         else
         {
-            string dogrulama = _hesap.EmailDogrulandi ? "doğrulandı" : "henüz doğrulanmadı (şifre belirlenmedi)";
-            AltBaslikYaz($"{kursiyer.AdSoyad}\n" +
-                         $"Kullanıcı adı: {_hesap.KullaniciAdi}   ·   Hesap: {Metinler.AktifMi(_hesap.Aktif)}\n" +
-                         $"E-posta {dogrulama}.\n" +
-                         "Şifresini unuttuysa \"Kod Gönder\" ile e-postasına yeni kod gönderin.");
+            AltBaslikYaz("Şifresini unuttuysa \"Kod Gönder\" ile e-postasına yeni kod gönderin.");
+            BilgiSatiriEkle("Kullanıcı adı", _hesap.KullaniciAdi);
+            BilgiSatiriEkle("Hesap", Metinler.AktifMi(_hesap.Aktif), _hesap.Aktif ? Tema.Basari : Tema.Gri);
+            BilgiSatiriEkle("E-posta durumu", _hesap.EmailDogrulandi ? "Doğrulandı" : "Doğrulanmadı (şifre belirlenmedi)",
+                            _hesap.EmailDogrulandi ? Tema.Basari : Tema.Uyari);
             EkDugmeEkle(_hesap.Aktif ? "Hesabı Pasif Yap" : "Hesabı Aktif Yap", AktiflikDegistir,
                         _hesap.Aktif ? DugmeTuru.Tehlike : DugmeTuru.Ikincil);
         }
-        AltBaslikYaz(AltBaslikMetni + $"\n\nGönderim: {servisler.Kullanici.EpostaSaglayicisi}");
+        BilgiSatiriEkle("Gönderim", servisler.Kullanici.EpostaSaglayicisi);
+
+        _email = AlanEkle("E-posta", new TextBox { Text = _hesap?.Email ?? kursiyer.Email ?? "" }, tumSatir: true);
     }
 
     /// <summary>Kod gönderildiyse sonucu (arayüz bilgi mesajı gösterir).</summary>

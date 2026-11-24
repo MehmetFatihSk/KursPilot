@@ -156,7 +156,7 @@ public class PersonelHesabiForm : DiyalogFormu
     private readonly TextBox _email;
     private readonly ComboBox _rol;
 
-    public PersonelHesabiForm(Oturum oturum) : base("Personel hesabı aç", "Hesabı Aç ve Kod Gönder")
+    public PersonelHesabiForm(Oturum oturum) : base("Personel hesabı aç", "Hesabı Aç ve Kod Gönder", simge: Tema.Simgeler.Yonetici)
     {
         _oturum = oturum;
         AltBaslikYaz("Yönetici veya sekreter hesabı. Kişinin e-postasına şifresini kendisinin belirleyeceği bir kod gönderilir.");
@@ -187,7 +187,7 @@ public class EgitmenHesabiForm : DiyalogFormu
     private readonly TextBox _email;
     private readonly Dictionary<int, Egitmen> _egitmenler;
 
-    public EgitmenHesabiForm(Oturum oturum) : base("Eğitmen hesabı aç", "Hesabı Aç ve Kod Gönder")
+    public EgitmenHesabiForm(Oturum oturum) : base("Eğitmen hesabı aç", "Hesabı Aç ve Kod Gönder", simge: Tema.Simgeler.Kisi)
     {
         _oturum = oturum;
         AltBaslikYaz("Eğitmen kendi derslerini görür ve derslerini değerlendirir.\nE-postasına şifre belirleme kodu gönderilir.");

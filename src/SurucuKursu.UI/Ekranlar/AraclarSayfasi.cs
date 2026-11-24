@@ -152,7 +152,7 @@ public class AracForm : DiyalogFormu
     private readonly CheckBox _aktif;
 
     public AracForm(Oturum oturum, int? id, bool saltOkunur)
-        : base(id is null ? "Yeni araç" : saltOkunur ? "Araç bilgileri" : "Aracı düzenle", "Kaydet", sutunSayisi: 2)
+        : base(id is null ? "Yeni araç" : saltOkunur ? "Araç bilgileri" : "Aracı düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Araba)
     {
         _oturum = oturum;
         _id = id;

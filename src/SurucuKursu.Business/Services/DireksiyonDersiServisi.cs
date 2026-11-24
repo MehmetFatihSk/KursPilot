@@ -81,6 +81,33 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
         Kaydet();
     }
 
+    /// <summary>
+    /// Kursiyer derse gelmedi. Eğitmen yalnızca kendi dersini, yönetici/sekreter tüm dersleri işaretleyebilir.
+    /// Ders başlamadan işaretlenemez.
+    /// </summary>
+    public void GelmediOlarakIsaretle(int dersId)
+    {
+        DireksiyonDersi ders = KayitGetir(dersId);
+        if (Oturum?.Rol == KullaniciRolu.Egitmen)
+        {
+            YetkiGerekli(Yetki.DersDegerlendir);
+            if (ders.EgitmenId != Oturum.EgitmenId)
+                throw new YetkisizIslemException("Yalnızca kendi verdiğiniz dersleri işaretleyebilirsiniz.");
+        }
+        else
+        {
+            YetkiGerekli(YazmaYetkisi);
+        }
+
+        if (ders.Durum != DersDurumu.Planlandi)
+            throw new IsKuraliException("Yalnızca 'Planlandı' durumundaki dersler işaretlenebilir.");
+        if (ders.BaslangicZamani > DateTime.Now)
+            throw new IsKuraliException("Henüz başlamamış bir ders için 'Gelmedi' işaretlenemez.");
+
+        ders.Durum = DersDurumu.Gelmedi;
+        Kaydet();
+    }
+
     public void DersiIptalEt(int dersId)
     {
         YetkiGerekli(YazmaYetkisi);

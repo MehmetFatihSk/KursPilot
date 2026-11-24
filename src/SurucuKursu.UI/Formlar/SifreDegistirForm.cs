@@ -12,7 +12,7 @@ public class SifreDegistirForm : DiyalogFormu
     private readonly TextBox _yeniSifre;
     private readonly TextBox _yeniSifreTekrar;
 
-    public SifreDegistirForm(Oturum oturum) : base("Şifremi değiştir", "Değiştir")
+    public SifreDegistirForm(Oturum oturum) : base("Şifremi değiştir", "Değiştir", simge: Tema.Simgeler.Anahtar)
     {
         _oturum = oturum;
         _eskiSifre = AlanEkle("Mevcut şifre:", SifreKutusu());

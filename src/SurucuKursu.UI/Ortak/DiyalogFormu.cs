@@ -26,33 +26,37 @@ public abstract class DiyalogFormu : Form
     protected readonly Button IptalDugmesi;
     private readonly Label _altBaslik;
 
-    protected DiyalogFormu(string baslik, string tamamMetni = "Kaydet", int sutunSayisi = 1, bool markali = false)
+    /// <param name="simge">Başlık bandındaki simge (Tema.Simgeler); markalı pencerelerde kullanılmaz.</param>
+    protected DiyalogFormu(string baslik, string tamamMetni = "Kaydet", int sutunSayisi = 1, bool markali = false,
+                           string? simge = null)
     {
         _sutunSayisi = sutunSayisi;
+        int alanlarGenisligi = AlanGenisligi * sutunSayisi + 16 * (sutunSayisi - 1);
 
+        // Windows'un standart çerçevesi yerine uygulamanın kendi çerçevesi (ince kenarlık + gölge)
         Text = baslik;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = markali;            // yalnızca giriş ekranları görev çubuğunda görünür
         StartPosition = FormStartPosition.CenterScreen;
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        BackColor = Tema.Kart;
+        BackColor = Color.FromArgb(203, 213, 225);   // 1 piksellik kenarlık rengi (Padding = 1)
+        Padding = new Padding(1);
         Font = Tema.Govde;
 
-        // --- Başlık ---
-        var baslikEtiketi = new Label { Text = baslik, Font = Tema.Baslik, ForeColor = Tema.Yazi, AutoSize = true, Margin = new Padding(0) };
+        // --- Başlık metinleri ---
+        var baslikEtiketi = new Label { Text = baslik, AutoSize = true, Margin = new Padding(0), BackColor = Color.Transparent };
         _altBaslik = new Label
         {
             AutoSize = true,
-            ForeColor = Tema.SolukYazi,
-            MaximumSize = new Size(AlanGenisligi * sutunSayisi + 16 * (sutunSayisi - 1), 0),
-            Margin = new Padding(0, 4, 0, 0),
-            Visible = false
+            MaximumSize = new Size(alanlarGenisligi - (markali ? 0 : 60), 0),
+            Margin = new Padding(0, 6, 0, 0),
+            Visible = false,
+            BackColor = Color.Transparent
         };
 
         // --- Alanlar ---
-        _alanTablosu = new TableLayoutPanel { AutoSize = true, ColumnCount = sutunSayisi, Margin = new Padding(0, 20, 0, 0) };
+        _alanTablosu = new TableLayoutPanel { AutoSize = true, ColumnCount = sutunSayisi, Margin = new Padding(0) };
         for (int i = 0; i < sutunSayisi; i++)
             _alanTablosu.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, AlanGenisligi + (i < sutunSayisi - 1 ? 16 : 0)));
 
@@ -63,34 +67,150 @@ public abstract class DiyalogFormu : Form
         TamamDugmesi.Margin = new Padding(8, 0, 0, 0);
         TamamDugmesi.Click += (_, _) => TamamTiklandi();
 
-        var dugmeler = _dugmeAlani = new FlowLayoutPanel
+        _dugmeAlani = new FlowLayoutPanel
         {
             FlowDirection = FlowDirection.RightToLeft,
             AutoSize = true,
             Dock = DockStyle.Fill,
-            Margin = new Padding(0, 24, 0, 0),
-            WrapContents = false
+            WrapContents = false,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0)
         };
-        dugmeler.Controls.Add(TamamDugmesi);
-        dugmeler.Controls.Add(IptalDugmesi);
+        _dugmeAlani.Controls.Add(TamamDugmesi);
+        _dugmeAlani.Controls.Add(IptalDugmesi);
 
-        var icerik = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Padding = new Padding(32, 28, 32, 24), BackColor = Tema.Kart };
-        icerik.Controls.Add(baslikEtiketi);
-        icerik.Controls.Add(_altBaslik);
-        icerik.Controls.Add(_alanTablosu);
-        icerik.Controls.Add(dugmeler);
-
-        var dis = new TableLayoutPanel { AutoSize = true, ColumnCount = markali ? 2 : 1, Margin = new Padding(0), Padding = new Padding(0) };
         if (markali)
-        {
-            dis.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
-            dis.Controls.Add(MarkaPaneli());
-        }
-        dis.Controls.Add(icerik);
-        Controls.Add(dis);
+            MarkaliDuzen(baslikEtiketi);
+        else
+            BantliDuzen(baslikEtiketi, simge ?? Tema.Simgeler.Belge);
 
         AcceptButton = TamamDugmesi;
         CancelButton = IptalDugmesi;
+    }
+
+    /// <summary>
+    /// Standart pencere: üstte lacivert başlık bandı (simge, başlık, açıklama, kapat),
+    /// ortada beyaz alanlar, altta açık gri düğme şeridi.
+    /// </summary>
+    private void BantliDuzen(Label baslikEtiketi, string simge)
+    {
+        baslikEtiketi.Font = new Font(Tema.YaziAilesi + " Semibold", 15F);
+        baslikEtiketi.ForeColor = Color.White;
+        _altBaslik.ForeColor = Tema.YanMenuYazi;
+
+        var simgeKutusu = new SimgeKutusu(simge) { Margin = new Padding(0, 2, 16, 0) };
+        var metinler = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0), BackColor = Color.Transparent };
+        metinler.Controls.Add(baslikEtiketi);
+        metinler.Controls.Add(_altBaslik);
+
+        var bant = new TableLayoutPanel { AutoSize = true, ColumnCount = 3, Dock = DockStyle.Fill, BackColor = Tema.YanMenu, Padding = new Padding(24, 20, 12, 20), Margin = new Padding(0) };
+        bant.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bant.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        bant.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bant.Controls.Add(simgeKutusu, 0, 0);
+        bant.Controls.Add(metinler, 1, 0);
+        bant.Controls.Add(KapatDugmesi(Tema.YanMenuYazi, Tema.YanMenuUzeri), 2, 0);
+        SurukleyiciYap(bant);
+        SurukleyiciYap(metinler);
+        SurukleyiciYap(baslikEtiketi);
+        SurukleyiciYap(_altBaslik);
+
+        var govde = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Dock = DockStyle.Fill, BackColor = Tema.Kart, Padding = new Padding(28, 24, 28, 8), Margin = new Padding(0) };
+        govde.Controls.Add(_alanTablosu);
+
+        var alt = new Panel { AutoSize = true, Dock = DockStyle.Fill, BackColor = Color.FromArgb(248, 250, 252), Padding = new Padding(28, 14, 28, 14), Margin = new Padding(0) };
+        alt.Paint += (_, e) => { using var k = new Pen(Tema.Kenar); e.Graphics.DrawLine(k, 0, 0, alt.Width, 0); };
+        alt.Controls.Add(_dugmeAlani);
+
+        var kok = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = new Padding(0), Padding = new Padding(0), BackColor = Tema.Kart };
+        kok.Controls.Add(bant);
+        kok.Controls.Add(govde);
+        kok.Controls.Add(alt);
+        Controls.Add(kok);
+    }
+
+    /// <summary>Giriş ekranları: solda mavi marka paneli, sağda beyaz içerik ve sağ üstte kapat.</summary>
+    private void MarkaliDuzen(Label baslikEtiketi)
+    {
+        baslikEtiketi.Font = Tema.Baslik;
+        baslikEtiketi.ForeColor = Tema.Yazi;
+        _altBaslik.ForeColor = Tema.SolukYazi;
+        _alanTablosu.Margin = new Padding(0, 20, 0, 0);
+        _dugmeAlani.Margin = new Padding(0, 24, 0, 0);
+
+        var ust = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0), BackColor = Tema.Kart };
+        ust.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        ust.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        ust.Controls.Add(baslikEtiketi, 0, 0);
+        Label kapat = KapatDugmesi(Tema.SolukYazi, Tema.Arkaplan);
+        kapat.Margin = new Padding(0, 0, -20, 0);
+        ust.Controls.Add(kapat, 1, 0);
+        SurukleyiciYap(ust);
+
+        var icerik = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Padding = new Padding(32, 20, 32, 24), BackColor = Tema.Kart, Margin = new Padding(0) };
+        icerik.Controls.Add(ust);
+        icerik.Controls.Add(_altBaslik);
+        icerik.Controls.Add(_alanTablosu);
+        icerik.Controls.Add(_dugmeAlani);
+
+        var dis = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0), Padding = new Padding(0), BackColor = Tema.Kart };
+        dis.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
+        Panel marka = MarkaPaneli();
+        SurukleyiciYap(marka);
+        dis.Controls.Add(marka);
+        dis.Controls.Add(icerik);
+        Controls.Add(dis);
+    }
+
+    /// <summary>Sağ üstteki ✕ düğmesi (İptal ile aynı işi yapar).</summary>
+    private Label KapatDugmesi(Color renk, Color uzerindeRenk)
+    {
+        var kapat = new Label
+        {
+            Text = "",                      // Segoe MDL2: ChromeClose
+            Font = Tema.Simge(10F),
+            ForeColor = renk,
+            Size = new Size(36, 32),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor = Cursors.Hand,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            Margin = new Padding(0)
+        };
+        Color normal = Color.Transparent;
+        kapat.MouseEnter += (_, _) => kapat.BackColor = uzerindeRenk;
+        kapat.MouseLeave += (_, _) => kapat.BackColor = normal;
+        kapat.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+        return kapat;
+    }
+
+    // --- Çerçevesiz pencereyi sürükleme ve gölge ---
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    /// <summary>Kontrolün üzerinden basılı tutup çekince pencere taşınır (başlık çubuğu gibi).</summary>
+    private void SurukleyiciYap(Control kontrol)
+    {
+        kontrol.MouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left) return;
+            ReleaseCapture();
+            SendMessage(Handle, 0xA1 /* WM_NCLBUTTONDOWN */, (IntPtr)2 /* HTCAPTION */, IntPtr.Zero);
+        };
+    }
+
+    /// <summary>Çerçevesiz pencerenin altına Windows gölgesi.</summary>
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            CreateParams p = base.CreateParams;
+            p.ClassStyle |= 0x20000;   // CS_DROPSHADOW
+            return p;
+        }
     }
 
     private readonly FlowLayoutPanel _dugmeAlani;
@@ -135,6 +255,41 @@ public abstract class DiyalogFormu : Form
         return dugme;
     }
 
+    /// <summary>
+    /// Bilgi penceresi satırı: solda soluk etiket, sağda kalın değer (ör. "Eğitmen   Ahmet YILMAZ").
+    /// İsteğe bağlı renk, değeri rozet gibi renklendirir (ör. ders durumu).
+    /// </summary>
+    protected void BilgiSatiriEkle(string etiket, string deger, Color? renk = null)
+    {
+        int genislik = AlanGenisligi * _sutunSayisi + 16 * (_sutunSayisi - 1);
+        var satir = new Panel { Width = genislik, Height = 36, Margin = new Padding(0) };
+        satir.Paint += (_, e) => { using var k = new Pen(Tema.Arkaplan); e.Graphics.DrawLine(k, 0, satir.Height - 1, satir.Width, satir.Height - 1); };
+        satir.Controls.Add(new Label { Text = etiket, ForeColor = Tema.SolukYazi, Font = Tema.Kucuk, AutoSize = false, Size = new Size(130, 36), TextAlign = ContentAlignment.MiddleLeft });
+        var degerEtiketi = new Label
+        {
+            Text = deger,
+            Font = Tema.GovdeKalin,
+            ForeColor = renk ?? Tema.Yazi,
+            AutoSize = renk is not null,
+            Size = new Size(genislik - 130, 36),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Location = new Point(130, renk is null ? 0 : 7),
+            AutoEllipsis = true
+        };
+        if (renk is Color r)
+        {
+            degerEtiketi.BackColor = Tema.AcikTon(r);
+            degerEtiketi.Padding = new Padding(8, 2, 8, 2);
+            degerEtiketi.Font = Tema.KucukKalin;
+        }
+        satir.Controls.Add(degerEtiketi);
+
+        if (_konum % _sutunSayisi != 0) _konum += _sutunSayisi - _konum % _sutunSayisi;
+        _alanTablosu.Controls.Add(satir);
+        _alanTablosu.SetColumnSpan(satir, _sutunSayisi);
+        _konum += _sutunSayisi;
+    }
+
     /// <summary>Şu anki alt başlık metni.</summary>
     protected string AltBaslikMetni => _altBaslik.Text;
 
@@ -168,22 +323,37 @@ public abstract class DiyalogFormu : Form
     }
 
     /// <summary>Etiketi üstte, kutusu altta olan bir alan ekler ve kutuyu geri döner.</summary>
-    protected T AlanEkle<T>(string etiket, T kontrol) where T : Control
+    /// <param name="yukseklik">Kutunun yüksekliği (çok satırlı not alanları için daha büyük verilir).</param>
+    /// <param name="tumSatir">Çok sütunlu formda alan tüm satırı kaplasın mı?</param>
+    protected T AlanEkle<T>(string etiket, T kontrol, int yukseklik = 38, bool tumSatir = false) where T : Control
     {
         string ad = etiket.TrimEnd(':', ' ');
+        int genislik = tumSatir ? AlanGenisligi * _sutunSayisi + 16 * (_sutunSayisi - 1) : AlanGenisligi;
+
+        // Tüm satırı kaplayan alan yeni satırda başlar
+        if (tumSatir && _konum % _sutunSayisi != 0) _konum += _sutunSayisi - _konum % _sutunSayisi;
 
         // Son sütun dışındaki hücrelerin sağında 16 piksel boşluk bırakılır
-        bool sonSutun = _konum % _sutunSayisi == _sutunSayisi - 1;
-        var hucre = new Panel { Width = AlanGenisligi, Height = 68, Margin = new Padding(0, 0, sonSutun ? 0 : 16, 6) };
-        _konum++;
+        bool sonSutun = tumSatir || _konum % _sutunSayisi == _sutunSayisi - 1;
+        var hucre = new Panel { Width = genislik, Height = yukseklik + 30, Margin = new Padding(0, tumSatir ? 12 : 0, sonSutun ? 0 : 16, 6) };
+        _konum += tumSatir ? _sutunSayisi : 1;
 
         var etiketKontrolu = new Label { Text = ad, Font = Tema.KucukKalin, ForeColor = Tema.SolukYazi, AutoSize = true, Location = new Point(0, 0) };
 
         kontrol.Font = Tema.Govde;
-        Control gorunen = kontrol is CheckBox ? kontrol : new KutuCercevesi(kontrol);
+        Control gorunen = kontrol is CheckBox or YildizPuani ? kontrol : new KutuCercevesi(kontrol);
         gorunen.Location = new Point(0, 24);
-        gorunen.Width = AlanGenisligi;
-        if (gorunen is KutuCercevesi) gorunen.Height = 38;
+        gorunen.Width = genislik;
+        if (gorunen is KutuCercevesi) gorunen.Height = yukseklik;
+        if (tumSatir)
+        {
+            _alanTablosu.Controls.Add(hucre);
+            _alanTablosu.SetColumnSpan(hucre, _sutunSayisi);
+            hucre.Controls.Add(etiketKontrolu);
+            hucre.Controls.Add(gorunen);
+            _alanlar[ad] = kontrol;
+            return kontrol;
+        }
 
         hucre.Controls.Add(etiketKontrolu);
         hucre.Controls.Add(gorunen);

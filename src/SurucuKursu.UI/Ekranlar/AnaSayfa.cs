@@ -319,7 +319,7 @@ public class AnaSayfa : UserControl
     {
         string[] hedefler = _oturum.Rol switch
         {
-            KullaniciRolu.Kursiyer => new[] { "Kursiyer Panelim", "Trafik Asistanı" },
+            KullaniciRolu.Kursiyer => new[] { "Ödemelerim", "Kursiyer Panelim", "Trafik Asistanı" },
             KullaniciRolu.Egitmen => new[] { "Derslerim", "Kursiyerler", "Kursiyer Değerlendirme", "Trafik Asistanı" },
             _ => new[] { "Kursiyerler", "Ders Takvimi", "Ödemeler", "Sınavlar", "Araçlar", "Trafik Asistanı" }
         };

@@ -87,6 +87,30 @@ public class MenuDugmesi : Control
     }
 }
 
+/// <summary>Yuvarlak köşeli mavi kare içinde beyaz simge (pencere başlıklarında).</summary>
+public class SimgeKutusu : Control
+{
+    public SimgeKutusu(string simge, int boyut = 44)
+    {
+        Text = simge;
+        Size = new Size(boyut, boyut);
+        Font = Tema.Simge(boyut / 3.1f);
+        BackColor = Tema.YanMenu;
+        DoubleBuffered = true;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        e.Graphics.Clear(Parent?.BackColor ?? Tema.YanMenu);
+        using GraphicsPath yol = Cizim.YuvarlakDikdortgen(new Rectangle(0, 0, Width - 1, Height - 1), 10);
+        using var firca = new SolidBrush(Tema.Birincil);
+        e.Graphics.FillPath(firca, yol);
+        TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Color.White,
+                              TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+    }
+}
+
 /// <summary>Ad soyadın baş harflerini gösteren renkli daire (profil resmi yerine).</summary>
 public class AvatarDaire : Control
 {
@@ -182,6 +206,90 @@ public class KutuCercevesi : Panel
         using GraphicsPath yol = Cizim.YuvarlakDikdortgen(new Rectangle(0, 0, Width - 1, Height - 1), 6);
         using var firca = new SolidBrush(BackColor);
         e.Graphics.FillPath(firca, yol);
+    }
+}
+
+/// <summary>
+/// 1–5 arası yıldızla puan verme (ders performansı). Yıldızın üzerine gelince önizleme gösterir,
+/// tıklayınca puanı seçer. DevExpress'teki RatingControl'ün yerini tutar.
+/// </summary>
+public class YildizPuani : Control
+{
+    private const int YildizSayisi = 5;
+    private const int Boyut = 30;
+    private int _puan;
+    private int _onizleme;
+
+    public YildizPuani()
+    {
+        DoubleBuffered = true;
+        Height = 36;
+        Cursor = Cursors.Hand;
+        BackColor = Tema.Kart;
+    }
+
+    public event Action<int>? PuanDegisti;
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int Puan
+    {
+        get => _puan;
+        set { _puan = Math.Clamp(value, 0, YildizSayisi); Invalidate(); PuanDegisti?.Invoke(_puan); }
+    }
+
+    public static string Aciklama(int puan) => puan switch
+    {
+        1 => "Çok zayıf",
+        2 => "Gelişmeli",
+        3 => "Orta",
+        4 => "İyi",
+        5 => "Çok iyi",
+        _ => "Puan seçin"
+    };
+
+    private int YildizAt(int x) => Enabled && x >= 0 && x < YildizSayisi * (Boyut + 4) ? x / (Boyut + 4) + 1 : 0;
+
+    protected override void OnMouseMove(MouseEventArgs e) { _onizleme = YildizAt(e.X); Invalidate(); base.OnMouseMove(e); }
+    protected override void OnMouseLeave(EventArgs e) { _onizleme = 0; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        base.OnMouseClick(e);
+        if (YildizAt(e.X) is int p and > 0) Puan = p;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(BackColor);
+        int dolu = _onizleme > 0 ? _onizleme : _puan;
+        Color sari = Color.FromArgb(245, 158, 11);
+
+        for (int i = 0; i < YildizSayisi; i++)
+        {
+            using GraphicsPath yildiz = YildizYolu(new RectangleF(i * (Boyut + 4), (Height - Boyut) / 2f, Boyut, Boyut));
+            using var firca = new SolidBrush(i < dolu ? sari : Color.FromArgb(226, 232, 240));
+            g.FillPath(firca, yildiz);
+        }
+        TextRenderer.DrawText(g, Aciklama(dolu), Tema.KucukKalin,
+                              new Rectangle(YildizSayisi * (Boyut + 4) + 8, 0, Width, Height),
+                              dolu > 0 ? Tema.Yazi : Tema.SolukYazi, TextFormatFlags.VerticalCenter);
+    }
+
+    /// <summary>Beş köşeli yıldız: dış ve iç yarıçaplarda sırayla 10 nokta.</summary>
+    private static GraphicsPath YildizYolu(RectangleF r)
+    {
+        var noktalar = new PointF[10];
+        float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, dis = r.Width / 2, ic = dis * 0.42f;
+        for (int i = 0; i < 10; i++)
+        {
+            double aci = -Math.PI / 2 + i * Math.PI / 5;
+            float yaricap = i % 2 == 0 ? dis : ic;
+            noktalar[i] = new PointF(cx + (float)(Math.Cos(aci) * yaricap), cy + (float)(Math.Sin(aci) * yaricap));
+        }
+        var yol = new GraphicsPath();
+        yol.AddPolygon(noktalar);
+        return yol;
     }
 }
 

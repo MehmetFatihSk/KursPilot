@@ -87,7 +87,7 @@ public class EhliyetSinifiForm : DiyalogFormu
     private readonly NumericUpDown _ucret;
 
     public EhliyetSinifiForm(Oturum oturum, int? id, bool saltOkunur)
-        : base(id is null ? "Yeni ehliyet sınıfı" : saltOkunur ? "Ehliyet sınıfı" : "Ehliyet sınıfını düzenle", "Kaydet")
+        : base(id is null ? "Yeni ehliyet sınıfı" : saltOkunur ? "Ehliyet sınıfı" : "Ehliyet sınıfını düzenle", "Kaydet", simge: Tema.Simgeler.Kitap)
     {
         _oturum = oturum;
         _id = id;

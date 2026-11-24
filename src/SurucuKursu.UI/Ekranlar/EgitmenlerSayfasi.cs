@@ -127,7 +127,7 @@ public class EgitmenForm : DiyalogFormu
     private readonly CheckBox _aktif;
 
     public EgitmenForm(Oturum oturum, int? id, bool saltOkunur)
-        : base(id is null ? "Yeni eğitmen" : saltOkunur ? "Eğitmen bilgileri" : "Eğitmeni düzenle", "Kaydet", sutunSayisi: 2)
+        : base(id is null ? "Yeni eğitmen" : saltOkunur ? "Eğitmen bilgileri" : "Eğitmeni düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Kisi)
     {
         _oturum = oturum;
         _id = id;
