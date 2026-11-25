@@ -83,6 +83,21 @@ public class RaporYazdirici : PrintDocument
         DefaultPageSettings.Landscape = rapor.Sutunlar.Count > 6;   // geniş raporlar yatay sayfaya basılır
     }
 
+    /// <summary>Baskı önizlemesini açar; oradan yazıcıya veya "Microsoft Print to PDF" ile PDF'e basılabilir.</summary>
+    public static void OnizlemeGoster(IWin32Window sahip, RaporTablosu rapor)
+    {
+        using var belge = new RaporYazdirici(rapor);
+        using var onizleme = new PrintPreviewDialog
+        {
+            Document = belge,
+            Width = 1000,
+            Height = 760,
+            StartPosition = FormStartPosition.CenterParent,
+            Text = "Baskı önizleme - " + rapor.Baslik
+        };
+        onizleme.ShowDialog(sahip);
+    }
+
     protected override void OnBeginPrint(PrintEventArgs e)
     {
         base.OnBeginPrint(e);

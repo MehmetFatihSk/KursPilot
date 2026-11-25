@@ -190,22 +190,10 @@ public class RaporlarSayfasi : UserControl
         }
     }
 
-    /// <summary>Baskı önizlemesini açar; oradan yazıcıya veya "Microsoft Print to PDF" ile PDF'e basılabilir.</summary>
     private void Yazdir()
     {
-        if (_gosterilen is null)
-            return;
-
-        using var belge = new RaporYazdirici(_gosterilen);
-        using var onizleme = new PrintPreviewDialog
-        {
-            Document = belge,
-            Width = 1000,
-            Height = 760,
-            StartPosition = FormStartPosition.CenterParent,
-            Text = "Baskı önizleme - " + _gosterilen.Baslik
-        };
-        onizleme.ShowDialog(this);
+        if (_gosterilen is not null)
+            RaporYazdirici.OnizlemeGoster(this, _gosterilen);
     }
 
     // ---------- Raporların içeriği ----------

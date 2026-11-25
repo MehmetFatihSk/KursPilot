@@ -12,6 +12,7 @@ namespace SurucuKursu.UI.Ekranlar;
 ///  - Yönetici / sekreter ("Ders Takvimi"): tüm dersler, eğitmene göre süzme, ders planlama
 ///    (düğme veya boş saate çift tıklama).
 ///  - Eğitmen ("Derslerim"): yalnızca kendi dersleri; derse tıklanarak tamamlanır ve değerlendirilir.
+/// Görünen haftanın programı (gün, saat, kursiyer, araç) "Programı Yazdır" ile çıktı alınabilir.
 /// </summary>
 public class DersTakvimiSayfasi : UserControl
 {
@@ -24,6 +25,7 @@ public class DersTakvimiSayfasi : UserControl
     private readonly Label _haftaEtiketi;
     private readonly Label _ozet;
     private readonly ComboBox? _egitmenFiltresi;
+    private List<DireksiyonDersi> _dersler = new();   // takvimde görünen haftanın dersleri
 
     public DersTakvimiSayfasi(Oturum oturum, bool sadeceKendi)
     {
@@ -50,7 +52,7 @@ public class DersTakvimiSayfasi : UserControl
         Controls.Add(UstKart());
     }
 
-    /// <summary>Üst kart: solda hafta gezinme ve hafta başlığı, sağda eğitmen filtresi ve "Ders Planla".</summary>
+    /// <summary>Üst kart: solda hafta gezinme ve hafta başlığı, sağda eğitmen filtresi, "Programı Yazdır" ve "Ders Planla".</summary>
     private KartPanel UstKart()
     {
         Button onceki = OkDugmesi(Tema.Simgeler.Geri, -7);
@@ -65,6 +67,10 @@ public class DersTakvimiSayfasi : UserControl
         var sag = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = new Padding(0) };
         if (_egitmenFiltresi is not null)
             sag.Controls.Add(new KutuCercevesi(_egitmenFiltresi) { Width = 190, Margin = new Padding(4, 0, 8, 0) });
+        Button yazdir = Tema.YeniDugme("Programı Yazdır", DugmeTuru.Ikincil);
+        yazdir.Margin = new Padding(0, 0, 8, 0);
+        yazdir.Click += (_, _) => ProgramiYazdir();
+        sag.Controls.Add(yazdir);
         if (_planlayabilir)
         {
             Button planla = Tema.YeniDugme("+  Ders Planla", DugmeTuru.Birincil);
@@ -166,6 +172,7 @@ public class DersTakvimiSayfasi : UserControl
 
             if (_egitmenFiltresi?.SelectedItem is Metinler.Secenek<int> { Deger: > 0 } f)
                 dersler = dersler.Where(d => d.EgitmenId == f.Deger).ToList();
+            _dersler = dersler;
 
             bool egitmenGorunumu = _oturum.Rol == KullaniciRolu.Egitmen;
             _takvim.OgeleriAyarla(dersler.Select(d => new TakvimOgesi(
@@ -185,6 +192,57 @@ public class DersTakvimiSayfasi : UserControl
         {
             Mesaj.Hata(ex);
         }
+    }
+
+    // ---------- Program çıktısı ----------
+
+    private void ProgramiYazdir()
+    {
+        RaporTablosu program = ProgramTablosu();
+        if (program.Satirlar.Count == 0)
+            Mesaj.Bilgi("Bu hafta yazdırılacak ders yok.");
+        else
+            RaporYazdirici.OnizlemeGoster(this, program);
+    }
+
+    /// <summary>
+    /// Görünen haftanın programı: iptal edilenler hariç dersler, saat sırasıyla. Gün adı yalnızca o günün
+    /// ilk satırına yazılır. Tüm eğitmenler gösteriliyorsa eğitmen sütunu da eklenir.
+    /// </summary>
+    private RaporTablosu ProgramTablosu()
+    {
+        string? secilenEgitmen = _egitmenFiltresi?.SelectedItem is Metinler.Secenek<int> { Deger: > 0 } f ? f.Metin : null;
+        string kimin = _sadeceKendi ? _oturum.GorunenAd : secilenEgitmen ?? "Tüm eğitmenler";
+        bool egitmenSutunu = !_sadeceKendi && secilenEgitmen is null;
+
+        var sutunlar = new List<RaporSutunu> { new("Gün"), new("Saat"), new("Kursiyer"), new("Kursiyer telefonu"), new("Araç") };
+        if (egitmenSutunu)
+            sutunlar.Add(new RaporSutunu("Eğitmen"));
+        var program = new RaporTablosu($"Haftalık ders programı - {kimin}", _haftaEtiketi.Text, sutunlar.ToArray());
+
+        List<DireksiyonDersi> dersler = _dersler.Where(d => d.Durum != DersDurumu.IptalEdildi)
+                                                .OrderBy(d => d.BaslangicZamani).ToList();
+        DateTime? oncekiGun = null;
+        foreach (DireksiyonDersi d in dersler)
+        {
+            string gun = d.BaslangicZamani.Date == oncekiGun ? "" : d.BaslangicZamani.ToString("dddd dd.MM", Turkce);
+            oncekiGun = d.BaslangicZamani.Date;
+
+            var hucreler = new List<string>
+            {
+                gun,
+                $"{d.BaslangicZamani:HH:mm} - {d.BitisZamani:HH:mm}",
+                d.Kursiyer?.AdSoyad ?? "",
+                d.Kursiyer is null ? "" : Metinler.Telefon(d.Kursiyer.Telefon),
+                d.Arac is null ? "" : $"{d.Arac.Plaka} ({d.Arac.Marka} {d.Arac.Model})"
+            };
+            if (egitmenSutunu)
+                hucreler.Add(d.Egitmen?.AdSoyad ?? "");
+            program.SatirEkle(hucreler.ToArray());
+        }
+
+        program.Ozet = $"Toplam {dersler.Count} ders, {dersler.Sum(d => d.SureDakika) / 60.0:0.#} saat";
+        return program;
     }
 
     private void DersAc(int dersId)
