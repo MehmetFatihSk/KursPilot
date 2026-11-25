@@ -41,7 +41,10 @@ public class DersTakvimiSayfasi : UserControl
         _takvim = new HaftalikTakvim { Dock = DockStyle.Fill };
         _takvim.OgeTiklandi += oge => DersAc(oge.Id);
         if (_planlayabilir)
+        {
             _takvim.BosSaatSecildi += zaman => Planla(zaman);
+            _takvim.OgeTasindi += (oge, yeniBaslangic) => DersiTasi(oge.Id, yeniBaslangic);
+        }
         if (!sadeceKendi)
         {
             _egitmenFiltresi = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -186,13 +189,14 @@ public class DersTakvimiSayfasi : UserControl
                 Baslik: _oturum.Rol == KullaniciRolu.Kursiyer ? d.Egitmen?.AdSoyad ?? "" : d.Kursiyer?.AdSoyad ?? "",
                 AltBaslik: egitmenGorunumu ? $"{d.Arac?.Plaka}" : $"{d.Egitmen?.AdSoyad} · {d.Arac?.Plaka}",
                 Renk: Metinler.DersRengi(d.Durum),
-                Soluk: d.Durum == DersDurumu.IptalEdildi)));
+                Soluk: d.Durum == DersDurumu.IptalEdildi,
+                Tasinabilir: _planlayabilir && d.Durum == DersDurumu.Planlandi && d.BaslangicZamani > DateTime.Now)));
 
             _ozet.Text = $"Bu hafta {dersler.Count} ders   ·   " +
                          $"{dersler.Count(d => d.Durum == DersDurumu.Planlandi)} planlı   ·   " +
                          $"{dersler.Count(d => d.Durum == DersDurumu.Tamamlandi)} tamamlandı   ·   " +
                          $"{dersler.Count(d => d.Durum == DersDurumu.Gelmedi)} gelmedi" +
-                         (_planlayabilir ? "      ·   Boş saate çift tıklayarak ders planlayabilirsiniz." : "");
+                         (_planlayabilir ? "      ·   Çift tıklayarak ders ekleyebilir, sürükleyerek taşıyabilirsiniz." : "");
         }
         catch (Exception ex)
         {
@@ -287,6 +291,28 @@ public class DersTakvimiSayfasi : UserControl
                         (sonuc.Atlananlar.Count > 0 ? "\n\nKaydedilemeyenler:\n" + string.Join("\n", sonuc.Atlananlar) : ""));
         }
         catch (Exception ex) { Mesaj.Hata(ex); }
+    }
+
+    /// <summary>
+    /// Sürüklenip bırakılan dersi yeni zamanına taşır. Taşınamazsa nedeni gösterilir; her iki durumda da
+    /// takvim veritabanından yeniden okunur, böylece ders ya yeni yerinde ya da eski yerinde görünür.
+    /// </summary>
+    private void DersiTasi(int dersId, DateTime yeniBaslangic)
+    {
+        try
+        {
+            string? bilgi;
+            using (var s = new Servisler(_oturum))
+                bilgi = s.Ders.DersiTasi(dersId, yeniBaslangic);
+            Yukle();
+            if (bilgi is not null)
+                Mesaj.Bilgi(bilgi);
+        }
+        catch (Exception ex)
+        {
+            Yukle();
+            Mesaj.Hata(ex);
+        }
     }
 
     private void Planla(DateTime? zaman)

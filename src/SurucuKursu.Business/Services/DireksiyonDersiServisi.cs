@@ -114,6 +114,78 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
         Kaydet();
     }
 
+    // ---------- Takvimde taşıma ----------
+
+    /// <summary>
+    /// Planlanmış bir dersi başka bir gün ve saate taşır (takvimde sürükle-bırak). Taşınan ders, elle girilen
+    /// derslerle aynı kurallardan geçer. Aracın yeni saatte başka dersi varsa aynı sınıftan boş bir araç seçilir;
+    /// eğitmen ise değiştirilmez (eğitmen doluysa taşıma reddedilir).
+    /// </summary>
+    /// <returns>Araç değiştiyse bunu anlatan bilgi metni; değişmediyse null.</returns>
+    public string? DersiTasi(int dersId, DateTime yeniBaslangic)
+    {
+        YetkiGerekli(YazmaYetkisi);
+        DireksiyonDersi ders = KayitGetir(dersId);
+        if (ders.Durum != DersDurumu.Planlandi)
+            throw new IsKuraliException("Yalnızca 'Planlandı' durumundaki dersler taşınabilir.");
+        if (yeniBaslangic <= DateTime.Now)
+            throw new IsKuraliException("Ders geçmiş bir saate taşınamaz.");
+
+        DateTime eskiBaslangic = ders.BaslangicZamani;
+        int eskiArac = ders.AracId;
+        try
+        {
+            ders.BaslangicZamani = yeniBaslangic;
+            // Eğitmen ve kursiyer değiştirilmediği için önce onların çakışması kontrol edilir;
+            // böylece reddetme nedeni doğru bildirilir (araç sorunu ancak bunlar boşsa söz konusu olur)
+            CakismaKontrolu(ders, aracDahil: false);
+
+            string? bilgi = null;
+            if (!AracBosMu(ders.AracId, ders))
+            {
+                Arac bosArac = BosAracBul(ders)
+                    ?? throw new IsKuraliException("Aracın bu saatte başka bir dersi var ve aynı sınıfta boş araç yok.");
+                ders.AracId = bosArac.Id;
+                bilgi = $"Dersin aracı o saatte dolu olduğu için {bosArac.Plaka} plakalı araç seçildi.";
+            }
+            Guncelle(ders);   // çakışma ve diğer tüm kurallar burada kontrol edilir
+            return bilgi;
+        }
+        catch
+        {
+            // Taşıma olmadıysa ders, bağlamda da eski hâline döner
+            ders.BaslangicZamani = eskiBaslangic;
+            ders.AracId = eskiArac;
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Araç, dersin saatinde başka bir derste kullanılmıyorsa boştur. Çakışma kontrolündeki gibi
+    /// önce o günün çevresindeki dersler çekilir, kesişim DireksiyonDersi.ZamanCakisiyor ile bulunur.
+    /// </summary>
+    private bool AracBosMu(int aracId, DireksiyonDersi ders)
+    {
+        DateTime aramaBaslangic = ders.BaslangicZamani.Date.AddDays(-1);
+        DateTime aramaBitis = ders.BaslangicZamani.Date.AddDays(2);
+        return !Repo.Sorgula()
+            .Where(d => d.Id != ders.Id && d.AracId == aracId
+                        && d.BaslangicZamani >= aramaBaslangic && d.BaslangicZamani < aramaBitis)
+            .ToList()
+            .Any(d => d.ZamanCakisiyor(ders));
+    }
+
+    /// <summary>Kursiyerin sınıfına uygun, aktif ve dersin saatinde boş olan ilk araç.</summary>
+    private Arac? BosAracBul(DireksiyonDersi ders)
+    {
+        int sinifId = _kursiyerRepo.GetirId(ders.KursiyerId)?.EhliyetSinifiId ?? 0;
+        return _aracRepo.Sorgula()
+            .Where(a => a.Aktif && a.EhliyetSinifiId == sinifId && a.Id != ders.AracId)
+            .OrderBy(a => a.Id)
+            .ToList()
+            .FirstOrDefault(a => AracBosMu(a.Id, ders));
+    }
+
     // ---------- Otomatik planlama ----------
 
     /// <summary>
@@ -211,7 +283,8 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
     /// Aynı eğitmen, araç veya kursiyerin bu dersle zamanı kesişen başka bir dersi var mı?
     /// Önce veritabanından ilgili günün dersleri çekilir, kesişim DireksiyonDersi.ZamanCakisiyor ile bulunur.
     /// </summary>
-    private void CakismaKontrolu(DireksiyonDersi ders)
+    /// <param name="aracDahil">false verilirse yalnızca eğitmen ve kursiyer çakışmasına bakılır (ders taşırken araç sonra seçilir).</param>
+    private void CakismaKontrolu(DireksiyonDersi ders, bool aracDahil = true)
     {
         if (ders.Durum == DersDurumu.IptalEdildi)
             return;
@@ -224,7 +297,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
             .Where(d => d.Id != ders.Id
                         && d.Durum != DersDurumu.IptalEdildi
                         && d.BaslangicZamani >= aramaBaslangic && d.BaslangicZamani < aramaBitis
-                        && (d.EgitmenId == ders.EgitmenId || d.AracId == ders.AracId || d.KursiyerId == ders.KursiyerId))
+                        && (d.EgitmenId == ders.EgitmenId || (aracDahil && d.AracId == ders.AracId) || d.KursiyerId == ders.KursiyerId))
             .ToList();
 
         DireksiyonDersi? cakisan = adaylar.FirstOrDefault(d => d.ZamanCakisiyor(ders));

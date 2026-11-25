@@ -4,14 +4,19 @@ using System.Globalization;
 
 namespace SurucuKursu.UI.Ortak;
 
-/// <summary>Takvimde gösterilecek bir öğe (ders). Takvim, öğenin ne olduğunu bilmez; yalnızca çizer.</summary>
+/// <summary>
+/// Takvimde gösterilecek bir öğe (ders). Takvim, öğenin ne olduğunu bilmez; yalnızca çizer.
+/// Tasinabilir öğeler fareyle sürüklenerek başka gün ve saate bırakılabilir.
+/// </summary>
 public sealed record TakvimOgesi(int Id, DateTime Baslangic, DateTime Bitis, string Baslik, string AltBaslik, Color Renk,
-                                 bool Soluk = false);
+                                 bool Soluk = false, bool Tasinabilir = false);
 
 /// <summary>
 /// Kendi kendini çizen haftalık takvim (Pazartesi–Pazar, 08:00–20:00).
 /// Aynı saatte birden fazla ders varsa yan yana dar sütunlara bölünür.
 /// Derse tıklanınca <see cref="OgeTiklandi"/>, boş saate çift tıklanınca <see cref="BosSaatSecildi"/> olayı çalışır.
+/// Taşınabilir bir ders sürüklenip bırakılınca <see cref="OgeTasindi"/> olayı çalışır; sürükleme sırasında
+/// dersin yeni yeri 15 dakikalık adımlarla gösterilir, Esc sürüklemeyi iptal eder.
 /// DevExpress'e geçildiğinde bunun yerini SchedulerControl alacak.
 /// </summary>
 public class HaftalikTakvim : Control
@@ -28,6 +33,14 @@ public class HaftalikTakvim : Control
     private TakvimOgesi? _uzerindeki;
     private DateTime _haftaBasi = HaftaninPazartesi(DateTime.Today);
 
+    // Sürükleme durumu
+    private const int TasimaAdimi = 15;     // dakika
+    private TakvimOgesi? _tutulan;          // fare basılıyken altındaki taşınabilir ders
+    private Point _basmaNoktasi;
+    private TimeSpan _tutmaFarki;           // farenin dersin başlangıcından ne kadar aşağıda tutulduğu
+    private DateTime? _hedef;               // sürükleme başladıysa dersin bırakılacağı başlangıç zamanı
+    private bool _tiklamayiYoksay;          // sürükleme bitince ardından gelen tıklama ders açmasın
+
     public HaftalikTakvim()
     {
         DoubleBuffered = true;
@@ -42,6 +55,9 @@ public class HaftalikTakvim : Control
 
     /// <summary>Boş bir saate çift tıklandı (yarım saate yuvarlanmış zaman).</summary>
     public event Action<DateTime>? BosSaatSecildi;
+
+    /// <summary>Bir ders sürüklenip yeni bir başlangıç zamanına bırakıldı.</summary>
+    public event Action<TakvimOgesi, DateTime>? OgeTasindi;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DateTime HaftaBasi
@@ -92,6 +108,33 @@ public class HaftalikTakvim : Control
         GunleriCiz(g);
         OgeleriCiz(g);
         SimdikiSaatiCiz(g);
+        HedefiCiz(g);
+    }
+
+    /// <summary>Sürüklenen dersin bırakılacağı yeri kesik çizgili bir kutu ve yeni gün/saat bilgisiyle gösterir.</summary>
+    private void HedefiCiz(Graphics g)
+    {
+        if (_tutulan is null || _hedef is not DateTime hedef)
+            return;
+
+        int gun = (hedef.Date - _haftaBasi).Days;
+        DateTime bitis = hedef + (_tutulan.Bitis - _tutulan.Baslangic);
+        var alan = new Rectangle((int)(SaatSutunu + gun * GunGenisligi + 3), (int)Y(hedef) + 1,
+                                 (int)GunGenisligi - 6, Math.Max(18, (int)(Y(bitis) - Y(hedef)) - 2));
+
+        using GraphicsPath yol = Cizim.YuvarlakDikdortgen(alan, 6);
+        using var zemin = new SolidBrush(Color.FromArgb(200, Tema.BirincilAcik));
+        using var kenar = new Pen(Tema.Birincil, 2) { DashStyle = DashStyle.Dash };
+        g.FillPath(zemin, yol);
+        g.DrawPath(kenar, yol);
+
+        // Üst satırda yeni gün ve saat, altında dersin başlığı
+        const TextFormatFlags tekSatir = TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+        var ustSatir = new Rectangle(alan.X + 8, alan.Y + 3, alan.Width - 12, 17);
+        TextRenderer.DrawText(g, $"{hedef.ToString("ddd", Turkce)} {hedef:HH:mm} - {bitis:HH:mm}", Tema.KucukKalin,
+                              ustSatir, Tema.BirincilKoyu, tekSatir);
+        if (alan.Height > 34)
+            TextRenderer.DrawText(g, _tutulan.Baslik, Tema.Kucuk, ustSatir with { Y = ustSatir.Y + 17 }, Tema.BirincilKoyu, tekSatir);
     }
 
     /// <summary>Bugünün sütununu hafif maviye boyar; saat ve yarım saat çizgilerini ve saat etiketlerini çizer.</summary>
@@ -171,7 +214,8 @@ public class HaftalikTakvim : Control
     private void OgeCiz(Graphics g, TakvimOgesi oge, Rectangle alan)
     {
         bool uzerinde = ReferenceEquals(oge, _uzerindeki);
-        Color zemin = Tema.AcikTon(oge.Renk, uzerinde ? 0.78f : 0.86f);
+        bool suruklenen = _hedef is not null && ReferenceEquals(oge, _tutulan);   // eski yeri soluk görünür
+        Color zemin = Tema.AcikTon(oge.Renk, suruklenen ? 0.95f : uzerinde ? 0.78f : 0.86f);
         using GraphicsPath yol = Cizim.YuvarlakDikdortgen(alan, 6);
         using var firca = new SolidBrush(zemin);
         g.FillPath(firca, yol);
@@ -219,9 +263,37 @@ public class HaftalikTakvim : Control
 
     private TakvimOgesi? Bul(Point p) => _cizilenler.LastOrDefault(c => c.Alan.Contains(p)).Oge;
 
+    /// <summary>Noktanın denk geldiği gün ve saat (gün, haftanın içinde kalacak şekilde sınırlanır).</summary>
+    private DateTime NoktaninZamani(Point p)
+    {
+        int gun = Math.Clamp((int)((p.X - SaatSutunu) / GunGenisligi), 0, 6);
+        double saat = BaslangicSaati + (p.Y - GunBasligi) / SaatYuksekligi;
+        return _haftaBasi.AddDays(gun).AddHours(saat);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        _tiklamayiYoksay = false;   // fare önceki sürüklemede takvimin dışında bırakıldıysa bayrak kalmasın
+        if (e.Button != MouseButtons.Left || Bul(e.Location) is not { Tasinabilir: true } oge)
+            return;
+
+        // Sürükleme, fare birkaç piksel oynayınca başlar; o zamana kadar bu bir tıklamadır
+        _tutulan = oge;
+        _basmaNoktasi = e.Location;
+        _tutmaFarki = NoktaninZamani(e.Location).TimeOfDay - oge.Baslangic.TimeOfDay;
+        Focus();   // Esc tuşunu alabilmek için
+    }
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_tutulan is not null && e.Button == MouseButtons.Left)
+        {
+            SuruklemeyiGuncelle(e.Location);
+            return;
+        }
+
         TakvimOgesi? oge = Bul(e.Location);
         if (!ReferenceEquals(oge, _uzerindeki))
         {
@@ -229,6 +301,70 @@ public class HaftalikTakvim : Control
             Cursor = oge is null ? Cursors.Default : Cursors.Hand;
             Invalidate();
         }
+    }
+
+    /// <summary>Fare yeterince oynadıysa sürüklemeyi başlatır ve hedef zamanı 15 dakikalık adıma yuvarlar.</summary>
+    private void SuruklemeyiGuncelle(Point nokta)
+    {
+        Size esik = SystemInformation.DragSize;
+        if (_hedef is null && Math.Abs(nokta.X - _basmaNoktasi.X) < esik.Width && Math.Abs(nokta.Y - _basmaNoktasi.Y) < esik.Height)
+            return;
+
+        DateTime zaman = NoktaninZamani(nokta) - _tutmaFarki;
+        TimeSpan sure = _tutulan!.Bitis - _tutulan.Baslangic;
+        double dakika = Math.Round(zaman.TimeOfDay.TotalMinutes / TasimaAdimi) * TasimaAdimi;
+        dakika = Math.Clamp(dakika, BaslangicSaati * 60, BitisSaati * 60 - sure.TotalMinutes);   // ders takvimin dışına taşmasın
+
+        DateTime hedef = zaman.Date.AddMinutes(dakika);
+        Cursor = Cursors.SizeAll;
+        if (hedef != _hedef)
+        {
+            _hedef = hedef;
+            Invalidate();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button != MouseButtons.Left || _tutulan is null)
+            return;
+
+        TakvimOgesi oge = _tutulan;
+        DateTime? hedef = _hedef;
+        SuruklemeyiBitir();
+        if (hedef is null)
+            return;   // fare oynamadı; bu bir tıklamadır
+
+        _tiklamayiYoksay = true;
+        if (hedef != oge.Baslangic)
+            OgeTasindi?.Invoke(oge, hedef.Value);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.KeyCode == Keys.Escape && _hedef is not null)
+        {
+            _tiklamayiYoksay = true;
+            SuruklemeyiBitir();
+        }
+    }
+
+    /// <summary>Fare başka bir pencereye kaçarsa (ör. bir mesaj kutusu açılırsa) sürükleme iptal edilir.</summary>
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        base.OnMouseCaptureChanged(e);
+        if (!Capture && _tutulan is not null)
+            SuruklemeyiBitir();
+    }
+
+    private void SuruklemeyiBitir()
+    {
+        _tutulan = null;
+        _hedef = null;
+        Cursor = Cursors.Default;
+        Invalidate();
     }
 
     protected override void OnMouseLeave(EventArgs e)
@@ -241,6 +377,11 @@ public class HaftalikTakvim : Control
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
+        if (_tiklamayiYoksay)
+        {
+            _tiklamayiYoksay = false;
+            return;
+        }
         if (e.Button == MouseButtons.Left && Bul(e.Location) is { } oge)
             OgeTiklandi?.Invoke(oge);
     }
