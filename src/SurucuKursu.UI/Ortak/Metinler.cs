@@ -47,6 +47,9 @@ public static class Metinler
 
     public static string Para(decimal tutar) => tutar.ToString("N2") + " ₺";
 
+    /// <summary>Kuruşsuz tutar (özet kutucuklarında yer kazanmak için): 37.000 ₺.</summary>
+    public static string TamPara(decimal tutar) => tutar.ToString("N0") + " ₺";
+
     /// <summary>ComboBox'ta görünen metin ile asıl değeri birlikte tutar.</summary>
     public sealed record Secenek<T>(string Metin, T Deger)
     {

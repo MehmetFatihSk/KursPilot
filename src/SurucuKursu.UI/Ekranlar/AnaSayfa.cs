@@ -217,26 +217,10 @@ public class AnaSayfa : UserControl
         return kart;
     }
 
-    /// <summary>Simge + büyük değer + açıklama içeren özet kutucuğu.</summary>
+    /// <summary>Özet kutucuğunu ekler; yerleşimi Yerlestir yapar.</summary>
     private void Kutucuk(string simge, Color renk, string deger, string baslik, string altMetin)
     {
-        var kart = new KartPanel { Size = new Size(262, 124), Margin = new Padding(0, 16, 16, 0), Padding = new Padding(18) };
-
-        var daire = new Label
-        {
-            Text = simge,
-            Font = Tema.Simge(13F),
-            ForeColor = renk,
-            BackColor = Tema.AcikTon(renk),
-            TextAlign = ContentAlignment.MiddleCenter,
-            Size = new Size(40, 40),
-            Location = new Point(18, 18)
-        };
-        var baslikEtiketi = new Label { Text = baslik, ForeColor = Tema.SolukYazi, Font = Tema.KucukKalin, AutoSize = true, Location = new Point(68, 20), BackColor = Tema.Kart };
-        var degerEtiketi = new Label { Text = deger, Font = Tema.BuyukSayi, ForeColor = Tema.Yazi, AutoSize = true, Location = new Point(64, 38), BackColor = Tema.Kart };
-        var alt = new Label { Text = altMetin, ForeColor = Tema.SolukYazi, Font = Tema.Kucuk, AutoSize = false, Size = new Size(230, 20), Location = new Point(18, 92), AutoEllipsis = true, BackColor = Tema.Kart };
-
-        kart.Controls.AddRange(new Control[] { daire, baslikEtiketi, degerEtiketi, alt });
+        var kart = new OzetKutucugu(simge, renk, deger, baslik, altMetin) { Margin = new Padding(0, 16, 16, 0) };
         _kutucuklar.Add(kart);
         Controls.Add(kart);
     }

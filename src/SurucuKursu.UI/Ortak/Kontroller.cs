@@ -469,3 +469,37 @@ public class IlerlemeCubugu : Control
         TextRenderer.DrawText(g, adim.Aciklama, Tema.Kucuk, alan, Tema.SolukYazi, orta);
     }
 }
+
+/// <summary>Simge, büyük değer ve açıklama içeren özet kutucuğu (ana sayfa ve Dashboard'da).</summary>
+public class OzetKutucugu : KartPanel
+{
+    public OzetKutucugu(string simge, Color renk, string deger, string baslik, string altMetin)
+    {
+        Size = new Size(262, 124);
+        Padding = new Padding(18);
+
+        var daire = new Label
+        {
+            Text = simge,
+            Font = Tema.Simge(13F),
+            ForeColor = renk,
+            BackColor = Tema.AcikTon(renk),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(40, 40),
+            Location = new Point(18, 18)
+        };
+        var baslikEtiketi = new Label { Text = baslik, ForeColor = Tema.SolukYazi, Font = Tema.KucukKalin, AutoSize = true, Location = new Point(68, 20), BackColor = Tema.Kart };
+        var degerEtiketi = new Label { Text = deger, Font = Tema.BuyukSayi, ForeColor = Tema.Yazi, AutoSize = true, Location = new Point(64, 38), BackColor = Tema.Kart };
+        var alt = new Label
+        {
+            Text = altMetin,
+            ForeColor = Tema.SolukYazi,
+            Font = Tema.Kucuk,
+            AutoEllipsis = true,
+            Bounds = new Rectangle(18, 92, Width - 32, 20),
+            Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
+            BackColor = Tema.Kart
+        };
+        Controls.AddRange(new Control[] { daire, baslikEtiketi, degerEtiketi, alt });
+    }
+}

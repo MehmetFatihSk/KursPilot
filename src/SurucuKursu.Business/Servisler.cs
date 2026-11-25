@@ -33,6 +33,7 @@ public sealed class Servisler : IDisposable
     private SinavServisi? _sinav;
     private OdemeServisi? _odeme;
     private KullaniciServisi? _kullanici;
+    private IstatistikServisi? _istatistik;
 
     public Servisler(Oturum? oturum = null)
     {
@@ -65,6 +66,9 @@ public sealed class Servisler : IDisposable
     public KullaniciServisi Kullanici => _kullanici ??= new(
         Repo<E.Kullanici>(), Repo<E.Egitmen>(), Repo<E.Kursiyer>(), Repo<E.DogrulamaKodu>(),
         EpostaFabrikasi.Olustur(), Oturum);
+
+    public IstatistikServisi Istatistik => _istatistik ??= new(
+        Repo<E.Kursiyer>(), Repo<E.Odeme>(), Repo<E.DireksiyonDersi>(), Repo<E.Sinav>(), Oturum);
 
     private Repository<T> Repo<T>() where T : BaseEntity => new(_context);
 
