@@ -331,3 +331,50 @@ public static class Cizim
         BackColor = Color.Transparent
     };
 }
+
+/// <summary>
+/// Sohbet ekranındaki tek bir mesaj: yuvarlak köşeli balon içinde, satırlara bölünmüş metin.
+/// Kullanıcının mesajı sağda ve mavi, asistanın mesajı solda ve gri zeminli gösterilir.
+/// </summary>
+public class MesajBalonu : Control
+{
+    private const int IcBosluk = 12;
+    private const TextFormatFlags MetinBicimi =
+        TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl;
+
+    public MesajBalonu(string metin, bool kullanicininMesaji)
+    {
+        Text = metin;
+        KullanicininMesaji = kullanicininMesaji;
+        Font = Tema.Govde;
+        BackColor = kullanicininMesaji ? Tema.Birincil : Tema.Arkaplan;
+        ForeColor = kullanicininMesaji ? Color.White : Tema.Yazi;
+        DoubleBuffered = true;
+    }
+
+    public bool KullanicininMesaji { get; }
+
+    /// <summary>
+    /// Balonu metne göre boyutlandırır. Balon, mesaj alanının en fazla yüzde 75'i kadar genişler;
+    /// kullanıcının mesajı sol boşlukla sağa yaslanır.
+    /// </summary>
+    public void Boyutla(int alanGenisligi)
+    {
+        int enFazla = Math.Max(120, alanGenisligi * 3 / 4) - IcBosluk * 2;
+        Size metin = TextRenderer.MeasureText(Text, Font, new Size(enFazla, int.MaxValue), MetinBicimi);
+        Size = new Size(metin.Width + IcBosluk * 2, metin.Height + IcBosluk * 2);
+        int sol = KullanicininMesaji ? Math.Max(0, alanGenisligi - Width) : 0;
+        Margin = new Padding(sol, 0, 0, 12);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.Clear(Parent?.BackColor ?? Tema.Kart);
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using GraphicsPath yol = Cizim.YuvarlakDikdortgen(new Rectangle(0, 0, Width - 1, Height - 1), 12);
+        using var firca = new SolidBrush(BackColor);
+        e.Graphics.FillPath(firca, yol);
+        var metinAlani = Rectangle.Inflate(ClientRectangle, -IcBosluk, -IcBosluk);
+        TextRenderer.DrawText(e.Graphics, Text, Font, metinAlani, ForeColor, MetinBicimi);
+    }
+}

@@ -39,7 +39,7 @@ public class AnaForm : Form
         new("Tanımlar", "Araçlar", Tema.Simgeler.Araba, o => o.YetkisiVar(Yetki.TanimGoruntule), o => new AraclarSayfasi(o)),
         new("Tanımlar", "Ehliyet Sınıfları", Tema.Simgeler.Kitap, o => o.YetkisiVar(Yetki.TanimGoruntule), o => new EhliyetSiniflariSayfasi(o)),
 
-        new("Yapay Zekâ", "Trafik Asistanı", Tema.Simgeler.Sohbet, o => o.YetkisiVar(Yetki.AiTrafikAsistani)),
+        new("Yapay Zekâ", "Trafik Asistanı", Tema.Simgeler.Sohbet, o => o.YetkisiVar(Yetki.AiTrafikAsistani), o => new TrafikAsistaniSayfasi(o)),
         new("Yapay Zekâ", "Kursiyer Değerlendirme", Tema.Simgeler.Robot, o => o.YetkisiVar(Yetki.AiKursiyerDegerlendirme)),
 
         new("Raporlar", "Dashboard", Tema.Simgeler.Grafik, o => o.YetkisiVar(Yetki.RaporGoruntule)),
