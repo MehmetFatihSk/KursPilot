@@ -1,6 +1,7 @@
 using System.Globalization;
 using SurucuKursu.Business;
 using SurucuKursu.Business.Common;
+using SurucuKursu.Business.Planlama;
 using SurucuKursu.Entities.Entities;
 using SurucuKursu.Entities.Enums;
 using SurucuKursu.UI.Ortak;
@@ -10,7 +11,7 @@ namespace SurucuKursu.UI.Ekranlar;
 /// <summary>
 /// Haftalık ders takvimi.
 ///  - Yönetici / sekreter ("Ders Takvimi"): tüm dersler, eğitmene göre süzme, ders planlama
-///    (düğme veya boş saate çift tıklama).
+///    (düğme veya boş saate çift tıklama) ve görünen haftanın otomatik planlanması.
 ///  - Eğitmen ("Derslerim"): yalnızca kendi dersleri; derse tıklanarak tamamlanır ve değerlendirilir.
 /// Görünen haftanın programı (gün, saat, kursiyer, araç) "Programı Yazdır" ile çıktı alınabilir.
 /// </summary>
@@ -73,6 +74,11 @@ public class DersTakvimiSayfasi : UserControl
         sag.Controls.Add(yazdir);
         if (_planlayabilir)
         {
+            Button otomatik = Tema.YeniDugme("Haftayı Otomatik Planla", DugmeTuru.Ikincil);
+            otomatik.Margin = new Padding(0, 0, 8, 0);
+            otomatik.Click += (_, _) => OtomatikPlanla();
+            sag.Controls.Add(otomatik);
+
             Button planla = Tema.YeniDugme("+  Ders Planla", DugmeTuru.Birincil);
             planla.Click += (_, _) => Planla(null);
             sag.Controls.Add(planla);
@@ -252,6 +258,33 @@ public class DersTakvimiSayfasi : UserControl
             using var form = new DersDetayForm(_oturum, dersId);
             if (form.ShowDialog(this) == DialogResult.OK && form.Degisti)
                 Yukle();
+        }
+        catch (Exception ex) { Mesaj.Hata(ex); }
+    }
+
+    /// <summary>Görünen haftanın derslerini otomatik önerir; önizlemede onaylananlar kaydedilir.</summary>
+    private void OtomatikPlanla()
+    {
+        try
+        {
+            PlanlamaSonucu plan;
+            using (var s = new Servisler(_oturum))
+                plan = s.Ders.HaftayiPlanla(_takvim.HaftaBasi);
+
+            if (plan.Oneriler.Count == 0)
+            {
+                Mesaj.Bilgi("Bu hafta için önerilecek ders bulunamadı." +
+                            (plan.Uyarilar.Count > 0 ? "\n\n" + string.Join("\n", plan.Uyarilar) : ""));
+                return;
+            }
+
+            using var form = new OtomatikPlanForm(_oturum, plan, _haftaEtiketi.Text);
+            if (form.ShowDialog(this) != DialogResult.OK || form.Sonuc is not OneriKayitSonucu sonuc)
+                return;
+
+            Yukle();
+            Mesaj.Bilgi($"{sonuc.Kaydedilen} ders kaydedildi." +
+                        (sonuc.Atlananlar.Count > 0 ? "\n\nKaydedilemeyenler:\n" + string.Join("\n", sonuc.Atlananlar) : ""));
         }
         catch (Exception ex) { Mesaj.Hata(ex); }
     }

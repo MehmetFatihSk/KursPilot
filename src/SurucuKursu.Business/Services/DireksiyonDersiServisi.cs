@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SurucuKursu.Business.Common;
+using SurucuKursu.Business.Planlama;
 using SurucuKursu.DataAccess.Repositories;
 using SurucuKursu.Entities.Entities;
 using SurucuKursu.Entities.Enums;
@@ -111,6 +112,67 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
 
         ders.Durum = DersDurumu.IptalEdildi;
         Kaydet();
+    }
+
+    // ---------- Otomatik planlama ----------
+
+    /// <summary>
+    /// Verilen günün bulunduğu haftanın (pazartesi-pazar) derslerini otomatik önerir.
+    /// Hiçbir şey kaydetmez; kayıt OnerileriKaydet ile yapılır.
+    /// </summary>
+    public PlanlamaSonucu HaftayiPlanla(DateTime haftaninBirGunu)
+    {
+        YetkiGerekli(YazmaYetkisi);
+        int pazartesidenUzaklik = ((int)haftaninBirGunu.DayOfWeek + 6) % 7;   // pazartesi 0, pazar 6
+        DateTime bas = haftaninBirGunu.Date.AddDays(-pazartesidenUzaklik), son = bas.AddDays(7);
+
+        List<Kursiyer> kursiyerler = _kursiyerRepo.Sorgula()
+            .Include(k => k.EhliyetSinifi).Include(k => k.Dersler).Include(k => k.Sinavlar).AsSplitQuery()
+            .Where(k => k.Durum == KursiyerDurumu.Aktif || k.Durum == KursiyerDurumu.SinavAsamasinda)
+            .ToList();
+        // Önceki günden başlayan dersler de alınır; gece yarısını aşan ders olursa çakışma kaçmaz
+        List<DireksiyonDersi> haftaninDersleri = Repo.Sorgula()
+            .Where(d => d.Durum != DersDurumu.IptalEdildi && d.BaslangicZamani >= bas.AddDays(-1) && d.BaslangicZamani < son)
+            .ToList();
+
+        var planlayici = new DersPlanlayici(
+            _egitmenRepo.Sorgula().Where(e => e.Aktif).ToList(),
+            _aracRepo.Sorgula().Where(a => a.Aktif).ToList(),
+            haftaninDersleri,
+            PlanlamaAyarlari.Varsayilan);
+        return planlayici.Planla(kursiyerler, bas, DateTime.Now);
+    }
+
+    /// <summary>
+    /// Onaylanan önerileri ders olarak kaydeder. Her ders normal ders gibi tüm kurallardan geçer;
+    /// öneriden sonra aynı saate elle ders girildiyse o öneri atlanır ve nedeni bildirilir.
+    /// </summary>
+    public OneriKayitSonucu OnerileriKaydet(IEnumerable<DersOnerisi> oneriler)
+    {
+        YetkiGerekli(YazmaYetkisi);
+        int kaydedilen = 0;
+        var atlananlar = new List<string>();
+
+        foreach (DersOnerisi oneri in oneriler)
+        {
+            try
+            {
+                Ekle(new DireksiyonDersi
+                {
+                    KursiyerId = oneri.KursiyerId,
+                    EgitmenId = oneri.EgitmenId,
+                    AracId = oneri.AracId,
+                    BaslangicZamani = oneri.Baslangic,
+                    SureDakika = oneri.SureDakika
+                });
+                kaydedilen++;
+            }
+            catch (IsKuraliException ex)
+            {
+                atlananlar.Add($"{oneri.Kursiyer}, {oneri.Baslangic:dd.MM HH:mm}: {ex.Message}");
+            }
+        }
+        return new OneriKayitSonucu(kaydedilen, atlananlar);
     }
 
     protected override void OrtakKontrol(DireksiyonDersi ders)
