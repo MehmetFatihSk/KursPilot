@@ -68,4 +68,30 @@ public static class Metinler
 
     public static Secenek<KursiyerDurumu>[] DurumSecenekleri() =>
         Enum.GetValues<KursiyerDurumu>().Select(d => new Secenek<KursiyerDurumu>(Durum(d), d)).ToArray();
+
+    // ---------- Yapay zekâ yanıtları ----------
+
+    /// <summary>
+    /// Yapay zekâ yanıtını satırlara böler ve Markdown işaretlerini sadeleştirir:
+    /// "* madde" tireli maddeye, "# başlık" kalın yazıya ("**başlık**") çevrilir. Kalın yazı işaretleri korunur.
+    /// </summary>
+    public static IEnumerable<string> YanitSatirlari(string yanit) =>
+        yanit.Replace("\r", "").Split('\n').Select(YanitSatiri);
+
+    /// <summary>Yanıtı işaretsiz düz metne çevirir (sohbet balonları için).</summary>
+    public static string DuzMetin(string yanit) =>
+        string.Join("\r\n", YanitSatirlari(yanit).Select(s => s.Replace("**", ""))).Trim();
+
+    private static string YanitSatiri(string satir)
+    {
+        string s = satir.TrimEnd();
+        string girinti = s[..(s.Length - s.TrimStart().Length)];
+        string icerik = s.TrimStart();
+
+        if (icerik.StartsWith("* "))
+            return girinti + "- " + icerik[2..];
+        if (icerik.StartsWith('#'))
+            return "**" + icerik.TrimStart('#').Trim().Replace("**", "") + "**";
+        return s;
+    }
 }

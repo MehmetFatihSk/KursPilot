@@ -215,7 +215,7 @@ public class TrafikAsistaniSayfasi : UserControl
             if (IsDisposed)
                 return;   // yanıt beklenirken oturum kapatıldıysa
             MesajKaldir(bekleme);
-            MesajEkle(DuzMetin(yanit), kullanicininMesaji: false);
+            MesajEkle(Metinler.DuzMetin(yanit), kullanicininMesaji: false);
         }
         catch (Exception ex)
         {
@@ -278,27 +278,5 @@ public class TrafikAsistaniSayfasi : UserControl
             e.SuppressKeyPress = true;
             Gonder();
         }
-    }
-
-    // ---------- Yanıt metni ----------
-
-    /// <summary>Modelin yanıtındaki Markdown işaretlerini (kalın yazı, başlık, yıldızlı madde) düz metne çevirir.</summary>
-    private static string DuzMetin(string yanit)
-    {
-        IEnumerable<string> satirlar = yanit.Replace("**", "").Replace("\r", "").Split('\n').Select(SatiriSadelestir);
-        return string.Join("\r\n", satirlar).Trim();
-    }
-
-    private static string SatiriSadelestir(string satir)
-    {
-        string s = satir.TrimEnd();
-        string bosluk = s[..(s.Length - s.TrimStart().Length)];
-        string icerik = s.TrimStart();
-
-        if (icerik.StartsWith("* "))
-            return bosluk + "- " + icerik[2..];
-        if (icerik.StartsWith('#'))
-            return icerik.TrimStart('#').Trim();
-        return s;
     }
 }

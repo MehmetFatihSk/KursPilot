@@ -31,7 +31,7 @@ public class AnaForm : Form
         new("Kurs", "Derslerim", Tema.Simgeler.Takvim, o => o.Rol == KullaniciRolu.Egitmen, o => new DersTakvimiSayfasi(o, sadeceKendi: true)),
         new("Kurs", "Sınavlar", Tema.Simgeler.Mezuniyet, o => o.YetkisiVar(Yetki.SinavGoruntule), o => new SinavlarSayfasi(o, sadeceKendi: false)),
         new("Kurs", "Ödemeler", Tema.Simgeler.Para, o => o.YetkisiVar(Yetki.OdemeGoruntule), o => new OdemelerSayfasi(o)),
-        new("Kurs", "Kursiyer Panelim", Tema.Simgeler.Kisi, o => o.Rol == KullaniciRolu.Kursiyer),
+        new("Kurs", "Kursiyer Panelim", Tema.Simgeler.Kisi, o => o.Rol == KullaniciRolu.Kursiyer, o => new KursiyerPanelimSayfasi(o)),
         new("Kurs", "Ödemelerim", Tema.Simgeler.Para, o => o.Rol == KullaniciRolu.Kursiyer, o => new OdemelerimSayfasi(o)),
         new("Kurs", "Sınavlarım", Tema.Simgeler.Mezuniyet, o => o.Rol == KullaniciRolu.Kursiyer, o => new SinavlarSayfasi(o, sadeceKendi: true)),
 
@@ -40,7 +40,7 @@ public class AnaForm : Form
         new("Tanımlar", "Ehliyet Sınıfları", Tema.Simgeler.Kitap, o => o.YetkisiVar(Yetki.TanimGoruntule), o => new EhliyetSiniflariSayfasi(o)),
 
         new("Yapay Zekâ", "Trafik Asistanı", Tema.Simgeler.Sohbet, o => o.YetkisiVar(Yetki.AiTrafikAsistani), o => new TrafikAsistaniSayfasi(o)),
-        new("Yapay Zekâ", "Kursiyer Değerlendirme", Tema.Simgeler.Robot, o => o.YetkisiVar(Yetki.AiKursiyerDegerlendirme)),
+        new("Yapay Zekâ", "Kursiyer Değerlendirme", Tema.Simgeler.Robot, o => o.YetkisiVar(Yetki.AiKursiyerDegerlendirme), o => new KursiyerDegerlendirmeSayfasi(o)),
 
         new("Raporlar", "Dashboard", Tema.Simgeler.Grafik, o => o.YetkisiVar(Yetki.RaporGoruntule)),
         new("Raporlar", "Raporlar", Tema.Simgeler.Belge, o => o.YetkisiVar(Yetki.RaporGoruntule)),

@@ -378,3 +378,94 @@ public class MesajBalonu : Control
         TextRenderer.DrawText(e.Graphics, Text, Font, metinAlani, ForeColor, MetinBicimi);
     }
 }
+
+public enum AdimDurumu { Tamamlandi, Devam, Bekliyor }
+
+/// <summary>İlerleme çubuğundaki tek bir adım: başlık, kısa açıklama ve durum.</summary>
+public sealed record IlerlemeAdimi(string Baslik, string Aciklama, AdimDurumu Durum);
+
+/// <summary>
+/// Soldan sağa sıralı adımları birbirine bağlı dairelerle gösteren ilerleme çubuğu.
+/// Tamamlanan adım yeşil ve onay işaretli, devam eden adım mavi, bekleyen adım gri çizilir.
+/// </summary>
+public class IlerlemeCubugu : Control
+{
+    private const int Cap = 34;
+    private IReadOnlyList<IlerlemeAdimi> _adimlar = Array.Empty<IlerlemeAdimi>();
+
+    public IlerlemeCubugu()
+    {
+        BackColor = Tema.Kart;
+        DoubleBuffered = true;
+        ResizeRedraw = true;
+        Height = 100;
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public IReadOnlyList<IlerlemeAdimi> Adimlar
+    {
+        get => _adimlar;
+        set { _adimlar = value; Invalidate(); }
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.Clear(BackColor);
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        if (_adimlar.Count == 0)
+            return;
+
+        int sutun = Width / _adimlar.Count;
+        for (int i = 0; i < _adimlar.Count; i++)
+        {
+            int merkez = sutun * i + sutun / 2;
+            if (i < _adimlar.Count - 1)
+                BaglantiCiz(e.Graphics, merkez, merkez + sutun, _adimlar[i].Durum == AdimDurumu.Tamamlandi);
+            DaireCiz(e.Graphics, merkez, i + 1, _adimlar[i].Durum);
+            MetinleriYaz(e.Graphics, new Rectangle(sutun * i, Cap + 10, sutun, Height - Cap - 10), _adimlar[i]);
+        }
+    }
+
+    private static void BaglantiCiz(Graphics g, int x1, int x2, bool tamamlandi)
+    {
+        using var kalem = new Pen(tamamlandi ? Tema.Basari : Tema.Kenar, 3);
+        g.DrawLine(kalem, x1 + Cap / 2 + 6, Cap / 2, x2 - Cap / 2 - 6, Cap / 2);
+    }
+
+    private static void DaireCiz(Graphics g, int merkez, int sira, AdimDurumu durum)
+    {
+        var alan = new Rectangle(merkez - Cap / 2, 0, Cap, Cap);
+        Color renk = durum switch
+        {
+            AdimDurumu.Tamamlandi => Tema.Basari,
+            AdimDurumu.Devam => Tema.Birincil,
+            _ => Tema.Kenar
+        };
+
+        if (durum == AdimDurumu.Bekliyor)
+        {
+            using var kalem = new Pen(renk, 2);
+            g.DrawEllipse(kalem, alan);
+        }
+        else
+        {
+            using var firca = new SolidBrush(renk);
+            g.FillEllipse(firca, alan);
+        }
+
+        bool onay = durum == AdimDurumu.Tamamlandi;
+        using Font font = onay ? Tema.Simge(12F) : new Font(Tema.YaziAilesi + " Semibold", 11F);
+        TextRenderer.DrawText(g, onay ? Tema.Simgeler.Onay : sira.ToString(), font, alan,
+                              durum == AdimDurumu.Bekliyor ? Tema.SolukYazi : Color.White,
+                              TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+    }
+
+    private static void MetinleriYaz(Graphics g, Rectangle alan, IlerlemeAdimi adim)
+    {
+        const TextFormatFlags orta = TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis;
+        TextRenderer.DrawText(g, adim.Baslik, Tema.GovdeKalin, alan,
+                              adim.Durum == AdimDurumu.Bekliyor ? Tema.SolukYazi : Tema.Yazi, orta);
+        alan.Y += 22;
+        TextRenderer.DrawText(g, adim.Aciklama, Tema.Kucuk, alan, Tema.SolukYazi, orta);
+    }
+}
