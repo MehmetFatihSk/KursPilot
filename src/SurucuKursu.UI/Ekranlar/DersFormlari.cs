@@ -8,7 +8,8 @@ namespace SurucuKursu.UI.Ekranlar;
 
 /// <summary>
 /// Direksiyon dersi planlama / düzenleme. Kursiyer seçilince yalnızca onun ehliyet sınıfına uygun,
-/// kullanımdaki araçlar listelenir. Çakışma (eğitmen/araç/kursiyer aynı saatte dolu) serviste kontrol edilir.
+/// kullanımdaki araçlar listelenir. Eğitmen, araç veya kursiyer seçilen saatte başka bir dersteyse
+/// form kaydetmeden önce kırmızı bir uyarıyla gösterir; kayıt sırasında servis aynı kontrolü yapıp kaydı reddeder.
 /// </summary>
 public class DersForm : DiyalogFormu
 {
@@ -20,6 +21,7 @@ public class DersForm : DiyalogFormu
     private readonly DateTimePicker _tarih;
     private readonly DateTimePicker _saat;
     private readonly NumericUpDown _sure;
+    private readonly Label _cakismaUyarisi;
 
     private readonly Dictionary<int, Kursiyer> _kursiyerler;
     private readonly List<Arac> _araclar;
@@ -37,6 +39,11 @@ public class DersForm : DiyalogFormu
         _sure = AlanEkle("Ders süresi (dk)", SayiKutusu(30, 180));
         _tarih = AlanEkle("Tarih", TarihSecici());
         _saat = AlanEkle("Başlangıç saati", new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "HH:mm", ShowUpDown = true });
+
+        _cakismaUyarisi = AciklamaEkle("");
+        _cakismaUyarisi.ForeColor = Tema.Tehlike;
+        _cakismaUyarisi.BackColor = Tema.AcikTon(Tema.Tehlike, 0.92f);
+        AlaniGoster(_cakismaUyarisi, false);
 
         using var servisler = new Servisler(oturum);
         DireksiyonDersi? ders = dersId is int id ? servisler.Ders.Getir(id) : null;
@@ -74,9 +81,51 @@ public class DersForm : DiyalogFormu
             if (_egitmen.Items.Count > 0) _egitmen.SelectedIndex = 0;
             AltBaslikYaz("Kursiyer seçin; araç listesi kursiyerin ehliyet sınıfına göre süzülür.");
         }
+
+        // Başlangıç değerleri yerleştikten sonra her değişiklikte çakışma yeniden kontrol edilir
+        _kursiyer.SelectedIndexChanged += (_, _) => CakismayiGoster();
+        _egitmen.SelectedIndexChanged += (_, _) => CakismayiGoster();
+        _arac.SelectedIndexChanged += (_, _) => CakismayiGoster();
+        _tarih.ValueChanged += (_, _) => CakismayiGoster();
+        _saat.ValueChanged += (_, _) => CakismayiGoster();
+        _sure.ValueChanged += (_, _) => CakismayiGoster();
+        CakismayiGoster();
     }
 
     public int KaydedilenId { get; private set; }
+
+    /// <summary>
+    /// Seçilen eğitmen, araç veya kursiyerin bu saatte başka bir dersi varsa formun altında kırmızı uyarı gösterir.
+    /// Seçimler henüz tamamlanmadıysa uyarı gizlenir.
+    /// </summary>
+    private void CakismayiGoster()
+    {
+        if (_kursiyer.SelectedItem is not Metinler.Secenek<int> kursiyer
+            || _egitmen.SelectedItem is not Metinler.Secenek<int> egitmen
+            || _arac.SelectedItem is not Metinler.Secenek<int> arac)
+        {
+            AlaniGoster(_cakismaUyarisi, false);
+            return;
+        }
+
+        var ders = new DireksiyonDersi
+        {
+            Id = _dersId ?? 0,   // düzenlenen ders kendisiyle çakışmış sayılmasın
+            KursiyerId = kursiyer.Deger,
+            EgitmenId = egitmen.Deger,
+            AracId = arac.Deger,
+            SureDakika = (int)_sure.Value,
+            BaslangicZamani = SecilenZaman()
+        };
+
+        using var servisler = new Servisler(_oturum);
+        List<string> cakismalar = servisler.Ders.CakismalariBul(ders);
+        _cakismaUyarisi.Text = "Bu saatte çakışma var, bu hâliyle kaydedilemez:\n" + string.Join("\n", cakismalar);
+        AlaniGoster(_cakismaUyarisi, cakismalar.Count > 0);
+    }
+
+    private DateTime SecilenZaman() =>
+        _tarih.Value.Date.AddHours(_saat.Value.Hour).AddMinutes(_saat.Value.Minute);
 
     /// <summary>Kursiyerin sınıfına uygun ve kullanımdaki araçları listeler, ilerlemesini gösterir.</summary>
     private void KursiyerDegisti()
@@ -107,7 +156,7 @@ public class DersForm : DiyalogFormu
         d.EgitmenId = SeciliDeger<int>(_egitmen, "Eğitmen");
         d.AracId = SeciliDeger<int>(_arac, "Araç");
         d.SureDakika = (int)_sure.Value;
-        d.BaslangicZamani = _tarih.Value.Date.AddHours(_saat.Value.Hour).AddMinutes(_saat.Value.Minute);
+        d.BaslangicZamani = SecilenZaman();
 
         if (_dersId is null && d.BaslangicZamani < DateTime.Now)
             throw new IsKuraliException("Geçmiş bir saate yeni ders planlanamaz.");

@@ -297,8 +297,8 @@ public abstract class DiyalogFormu : Form
         _altBaslik.Visible = true;
     }
 
-    /// <summary>Alanların arasına tüm genişliği kaplayan bilgi metni ekler.</summary>
-    protected void AciklamaEkle(string metin)
+    /// <summary>Alanların arasına tüm genişliği kaplayan bilgi metni ekler; metni sonradan değiştirmek için etiketi döner.</summary>
+    protected Label AciklamaEkle(string metin)
     {
         var etiket = new Label
         {
@@ -317,9 +317,9 @@ public abstract class DiyalogFormu : Form
         // Açıklama yeni bir satırda başlar ve tüm satırı kaplar
         if (_konum % _sutunSayisi != 0) _konum += _sutunSayisi - _konum % _sutunSayisi;
         _konum += _sutunSayisi;
+        return etiket;
     }
 
-    /// <summary>Etiketi üstte, kutusu altta olan bir alan ekler ve kutuyu geri döner.</summary>
     /// <summary>Bir alanı (etiketi ve kutusuyla birlikte) gösterir veya gizler; form boyutu kendiliğinden ayarlanır.</summary>
     protected void AlaniGoster(Control kontrol, bool gorunur)
     {

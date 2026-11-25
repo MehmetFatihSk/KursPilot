@@ -280,36 +280,60 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
     }
 
     /// <summary>
-    /// Aynı eğitmen, araç veya kursiyerin bu dersle zamanı kesişen başka bir dersi var mı?
-    /// Önce veritabanından ilgili günün dersleri çekilir, kesişim DireksiyonDersi.ZamanCakisiyor ile bulunur.
+    /// Ders formunun kaydetmeden önce gösterdiği uyarılar: eğitmenin, aracın veya kursiyerin bu dersin
+    /// saatiyle kesişen başka bir dersi varsa her biri ayrı satır olarak döner. Çakışma yoksa liste boştur.
     /// </summary>
+    public List<string> CakismalariBul(DireksiyonDersi ders)
+    {
+        YetkiGerekli(YazmaYetkisi);
+        return CakismaMesajlari(ders, aracDahil: true);
+    }
+
+    /// <summary>Çakışma varsa tüm çakışmaları tek mesajda listeleyerek kaydı reddeder.</summary>
     /// <param name="aracDahil">false verilirse yalnızca eğitmen ve kursiyer çakışmasına bakılır (ders taşırken araç sonra seçilir).</param>
     private void CakismaKontrolu(DireksiyonDersi ders, bool aracDahil = true)
     {
+        List<string> mesajlar = CakismaMesajlari(ders, aracDahil);
+        if (mesajlar.Count > 0)
+            throw new IsKuraliException("Bu saatte çakışma var:\n" + string.Join("\n", mesajlar));
+    }
+
+    /// <summary>
+    /// Aynı eğitmen, araç veya kursiyerin bu dersle zamanı kesişen dersleri bulunur ve her çakışma için
+    /// kimin, hangi saatte dolu olduğunu anlatan bir satır yazılır. Önce veritabanından ilgili günün
+    /// dersleri çekilir, kesişim DireksiyonDersi.ZamanCakisiyor ile bulunur.
+    /// </summary>
+    private List<string> CakismaMesajlari(DireksiyonDersi ders, bool aracDahil)
+    {
         if (ders.Durum == DersDurumu.IptalEdildi)
-            return;
+            return new List<string>();
 
         // Gece yarısını aşan dersleri de yakalamak için bir önceki günden başlanır
         DateTime aramaBaslangic = ders.BaslangicZamani.Date.AddDays(-1);
         DateTime aramaBitis = ders.BaslangicZamani.Date.AddDays(2);
 
-        List<DireksiyonDersi> adaylar = Repo.Sorgula()
+        List<DireksiyonDersi> cakisanlar = DetayliSorgu()
             .Where(d => d.Id != ders.Id
                         && d.Durum != DersDurumu.IptalEdildi
                         && d.BaslangicZamani >= aramaBaslangic && d.BaslangicZamani < aramaBitis
                         && (d.EgitmenId == ders.EgitmenId || (aracDahil && d.AracId == ders.AracId) || d.KursiyerId == ders.KursiyerId))
+            .AsEnumerable()
+            .Where(d => d.ZamanCakisiyor(ders))
+            .OrderBy(d => d.BaslangicZamani)
             .ToList();
 
-        DireksiyonDersi? cakisan = adaylar.FirstOrDefault(d => d.ZamanCakisiyor(ders));
-        if (cakisan is null)
-            return;
-
-        string zaman = $"{cakisan.BaslangicZamani:dd.MM.yyyy HH:mm}-{cakisan.BitisZamani:HH:mm}";
-        string kim = cakisan.EgitmenId == ders.EgitmenId ? "Eğitmenin"
-                   : cakisan.AracId == ders.AracId ? "Aracın"
-                   : "Kursiyerin";
-
-        throw new IsKuraliException($"{kim} bu saatte başka bir dersi var ({zaman}).");
+        var mesajlar = new List<string>();
+        foreach (DireksiyonDersi d in cakisanlar)
+        {
+            string zaman = $"{d.BaslangicZamani:dd.MM.yyyy HH:mm}-{d.BitisZamani:HH:mm}";
+            if (d.EgitmenId == ders.EgitmenId)
+                mesajlar.Add($"- Eğitmen {d.Egitmen?.AdSoyad} bu saatte başka bir derste ({zaman}, kursiyer {d.Kursiyer?.AdSoyad}).");
+            if (aracDahil && d.AracId == ders.AracId)
+                mesajlar.Add($"- {d.Arac?.Plaka} plakalı araç bu saatte başka bir derste kullanılıyor ({zaman}).");
+            if (d.KursiyerId == ders.KursiyerId)
+                mesajlar.Add($"- Kursiyer {d.Kursiyer?.AdSoyad} bu saatte başka bir derste ({zaman}, eğitmen {d.Egitmen?.AdSoyad}).");
+        }
+        return mesajlar;
     }
 
     private IQueryable<DireksiyonDersi> DetayliSorgu() =>
