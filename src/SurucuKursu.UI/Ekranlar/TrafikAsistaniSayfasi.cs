@@ -180,8 +180,21 @@ public class TrafikAsistaniSayfasi : UserControl
         var balon = new MesajBalonu(metin, kullanicininMesaji);
         balon.Boyutla(AlanGenisligi);
         _mesajlar.Controls.Add(balon);
-        _mesajlar.ScrollControlIntoView(balon);
+        MesajaKaydir(balon);
         return balon;
+    }
+
+    /// <summary>
+    /// Yeni mesajı gösterir: mesaj alana sığıyorsa sohbetin en altına kaydırılır;
+    /// sığmayacak kadar uzunsa mesajın başı en üstte görünür ve okumaya baştan başlanır.
+    /// </summary>
+    private void MesajaKaydir(MesajBalonu balon)
+    {
+        _mesajlar.PerformLayout();   // balonun yeri kaydırmadan önce hesaplanmış olmalı
+        bool sigiyor = balon.Height + balon.Margin.Bottom + _mesajlar.Padding.Vertical <= _mesajlar.ClientSize.Height;
+        int balonUstu = balon.Top - _mesajlar.AutoScrollPosition.Y;   // kaydırmadan bağımsız konum
+        int hedef = sigiyor ? _mesajlar.DisplayRectangle.Height : balonUstu - _mesajlar.Padding.Top;
+        _mesajlar.AutoScrollPosition = new Point(0, hedef);   // en alttan fazlası verilirse en alta kaydırılır
     }
 
     private void MesajKaldir(Control mesaj)
