@@ -27,8 +27,9 @@ public abstract class DiyalogFormu : Form
     private readonly Label _altBaslik;
 
     /// <param name="simge">Başlık bandındaki simge (Tema.Simgeler); markalı pencerelerde kullanılmaz.</param>
+    /// <param name="simgeRengi">Simge kutusunun rengi; verilmezse mavi.</param>
     protected DiyalogFormu(string baslik, string tamamMetni = "Kaydet", int sutunSayisi = 1, bool markali = false,
-                           string? simge = null)
+                           string? simge = null, Color? simgeRengi = null)
     {
         _sutunSayisi = sutunSayisi;
         int alanlarGenisligi = AlanGenisligi * sutunSayisi + 16 * (sutunSayisi - 1);
@@ -82,7 +83,7 @@ public abstract class DiyalogFormu : Form
         if (markali)
             MarkaliDuzen(baslikEtiketi);
         else
-            BantliDuzen(baslikEtiketi, simge ?? Tema.Simgeler.Belge);
+            BantliDuzen(baslikEtiketi, simge ?? Tema.Simgeler.Belge, simgeRengi);
 
         AcceptButton = TamamDugmesi;
         CancelButton = IptalDugmesi;
@@ -92,13 +93,13 @@ public abstract class DiyalogFormu : Form
     /// Standart pencere: üstte lacivert başlık bandı (simge, başlık, açıklama, kapat),
     /// ortada beyaz alanlar, altta açık gri düğme şeridi.
     /// </summary>
-    private void BantliDuzen(Label baslikEtiketi, string simge)
+    private void BantliDuzen(Label baslikEtiketi, string simge, Color? simgeRengi)
     {
         baslikEtiketi.Font = new Font(Tema.YaziAilesi + " Semibold", 15F);
         baslikEtiketi.ForeColor = Color.White;
         _altBaslik.ForeColor = Tema.YanMenuYazi;
 
-        var simgeKutusu = new SimgeKutusu(simge) { Margin = new Padding(0, 2, 16, 0) };
+        var simgeKutusu = new SimgeKutusu(simge, renk: simgeRengi) { Margin = new Padding(0, 2, 16, 0) };
         var metinler = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0), BackColor = Color.Transparent };
         metinler.Controls.Add(baslikEtiketi);
         metinler.Controls.Add(_altBaslik);

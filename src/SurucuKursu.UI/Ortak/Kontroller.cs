@@ -87,11 +87,14 @@ public class MenuDugmesi : Control
     }
 }
 
-/// <summary>Yuvarlak köşeli mavi kare içinde beyaz simge (pencere başlıklarında).</summary>
+/// <summary>Yuvarlak köşeli renkli kare içinde beyaz simge (pencere başlıklarında). Renk verilmezse mavi olur.</summary>
 public class SimgeKutusu : Control
 {
-    public SimgeKutusu(string simge, int boyut = 44)
+    private readonly Color _renk;
+
+    public SimgeKutusu(string simge, int boyut = 44, Color? renk = null)
     {
+        _renk = renk ?? Tema.Birincil;
         Text = simge;
         Size = new Size(boyut, boyut);
         Font = Tema.Simge(boyut / 3.1f);
@@ -104,7 +107,7 @@ public class SimgeKutusu : Control
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         e.Graphics.Clear(Parent?.BackColor ?? Tema.YanMenu);
         using GraphicsPath yol = Cizim.YuvarlakDikdortgen(new Rectangle(0, 0, Width - 1, Height - 1), 10);
-        using var firca = new SolidBrush(Tema.Birincil);
+        using var firca = new SolidBrush(_renk);
         e.Graphics.FillPath(firca, yol);
         TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Color.White,
                               TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);

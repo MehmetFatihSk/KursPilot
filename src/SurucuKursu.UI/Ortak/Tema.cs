@@ -69,6 +69,13 @@ public static class Tema
         public const string Kapat = "\uE8BB";
         public const string Geri = "\uE76B";
         public const string Ileri = "\uE76C";
+        public const string Bilgi = "\uE946";
+        public const string Uyari = "\uE7BA";
+        public const string Hata = "\uE783";
+        public const string Soru = "\uE897";
+        public const string Yazici = "\uE749";
+        public const string Buyut = "\uE8A3";
+        public const string Kucult = "\uE71F";
     }
 
     // --- Kontrol biçimleri ---

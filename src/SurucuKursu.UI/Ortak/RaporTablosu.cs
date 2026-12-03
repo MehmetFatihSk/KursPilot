@@ -87,14 +87,7 @@ public class RaporYazdirici : PrintDocument
     public static void OnizlemeGoster(IWin32Window sahip, RaporTablosu rapor)
     {
         using var belge = new RaporYazdirici(rapor);
-        using var onizleme = new PrintPreviewDialog
-        {
-            Document = belge,
-            Width = 1000,
-            Height = 760,
-            StartPosition = FormStartPosition.CenterParent,
-            Text = "Baskı önizleme - " + rapor.Baslik
-        };
+        using var onizleme = new BaskiOnizlemeFormu(belge, rapor.Baslik);
         onizleme.ShowDialog(sahip);
     }
 

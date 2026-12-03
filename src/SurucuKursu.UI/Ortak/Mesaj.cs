@@ -6,21 +6,16 @@ using SurucuKursu.Entities.Common;
 namespace SurucuKursu.UI.Ortak;
 
 /// <summary>
-/// Kullanıcıya gösterilen tüm mesaj kutuları buradan geçer.
-/// DevExpress'e geçildiğinde yalnızca bu sınıfta MessageBox yerine XtraMessageBox kullanılır.
+/// Kullanıcıya gösterilen tüm mesajlar buradan geçer ve uygulamanın kendi mesaj kutusuyla (MesajKutusu) gösterilir.
+/// DevExpress'e geçildiğinde yalnızca bu sınıfta XtraMessageBox kullanılması yeterlidir.
 /// </summary>
 public static class Mesaj
 {
-    private const string Baslik = "KursPilot";
+    public static void Bilgi(string metin) => Goster(metin, MesajTuru.Bilgi);
 
-    public static void Bilgi(string metin) =>
-        MessageBox.Show(metin, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    public static void Uyari(string metin) => Goster(metin, MesajTuru.Uyari);
 
-    public static void Uyari(string metin) =>
-        MessageBox.Show(metin, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-    public static bool Onay(string soru) =>
-        MessageBox.Show(soru, Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+    public static bool Onay(string soru) => Goster(soru, MesajTuru.Onay) == DialogResult.OK;
 
     /// <summary>
     /// Yakalanan istisnayı türüne göre gösterir. Uygulamanın fırlattığı istisnaların mesajları
@@ -37,9 +32,20 @@ public static class Mesaj
                 Uyari(ex.Message);
                 break;
             default:
-                MessageBox.Show($"Beklenmeyen bir hata oluştu:\n{ex.Message}", Baslik,
-                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Goster("İşlem tamamlanamadı.\n" + ex.Message, MesajTuru.Hata);
                 break;
         }
+    }
+
+    /// <summary>Mesaj kutusunu o an etkin pencerenin ortasında açar; etkin pencere yoksa ekranın ortasında.</summary>
+    private static DialogResult Goster(string metin, MesajTuru tur)
+    {
+        using var kutu = new MesajKutusu(metin, tur);
+        Form? sahip = Form.ActiveForm;
+        if (sahip is null)
+            return kutu.ShowDialog();
+
+        kutu.StartPosition = FormStartPosition.CenterParent;
+        return kutu.ShowDialog(sahip);
     }
 }
