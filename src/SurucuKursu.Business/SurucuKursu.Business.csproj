@@ -5,6 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- E-postaların üst bandındaki logo; e-postaya görsel olarak gömülür -->
+    <EmbeddedResource Include="Eposta\logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SurucuKursu.Entities\SurucuKursu.Entities.csproj" />
     <ProjectReference Include="..\SurucuKursu.DataAccess\SurucuKursu.DataAccess.csproj" />
   </ItemGroup>

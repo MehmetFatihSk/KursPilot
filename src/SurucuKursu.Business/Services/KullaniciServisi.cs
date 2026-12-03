@@ -390,24 +390,30 @@ public class KullaniciServisi : ServisBase<Kullanici>
         string ad = kullanici.Kursiyer?.Ad ?? kullanici.Egitmen?.Ad ?? kullanici.KullaniciAdi;
         string sureMetni = sure.TotalHours >= 1 ? $"{sure.TotalHours:0} saat" : $"{sure.TotalMinutes:0} dakika";
 
-        string giris = amac == KodAmaci.HesapEtkinlestirme
-            ? "KursPilot hesabınız açıldı. Şifrenizi belirlemek için aşağıdaki kodu kullanın."
-            : "Şifre sıfırlama talebiniz alındı. Yeni şifrenizi belirlemek için aşağıdaki kodu kullanın.";
-        string konu = amac == KodAmaci.HesapEtkinlestirme
-            ? "KursPilot – Hesabınız açıldı"
-            : "KursPilot – Şifre sıfırlama kodunuz";
+        bool hesapAcildi = amac == KodAmaci.HesapEtkinlestirme;
+        var icerik = new EpostaIcerigi(
+            Baslik: hesapAcildi ? "Hesabınız açıldı" : "Şifre sıfırlama kodunuz",
+            Selam: $"Merhaba {ad},",
+            Paragraflar: new[]
+            {
+                hesapAcildi
+                    ? "KursPilot hesabınız açıldı. Şifrenizi belirlemek için aşağıdaki kodu kullanın."
+                    : "Şifre sıfırlama talebiniz alındı. Yeni şifrenizi belirlemek için aşağıdaki kodu kullanın.",
+                "Uygulamanın giriş ekranında \"Doğrulama kodum var\" bağlantısına tıklayıp kullanıcı adınızı, " +
+                "bu kodu ve yeni şifrenizi girin."
+            })
+        {
+            Kod = kod,
+            Bilgiler = new[]
+            {
+                new EpostaBilgisi("Kullanıcı adınız", kullanici.KullaniciAdi),
+                new EpostaBilgisi("Kodun geçerlilik süresi", sureMetni)
+            },
+            Not = "Kod yalnızca bir kez kullanılabilir. Bu işlemi siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez."
+        };
 
-        string govde =
-            $"Merhaba {ad},\r\n\r\n" +
-            $"{giris}\r\n\r\n" +
-            $"Kullanıcı adınız : {kullanici.KullaniciAdi}\r\n" +
-            $"Doğrulama kodunuz: {kod}\r\n\r\n" +
-            $"Kod {sureMetni} geçerlidir ve yalnızca bir kez kullanılabilir.\r\n" +
-            "Uygulamanın giriş ekranında \"Doğrulama kodum var\" bağlantısına tıklayın.\r\n\r\n" +
-            "Bu işlemi siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez.\r\n\r\n" +
-            "KursPilot Sürücü Kursu";
-
-        return new EpostaMesaji(kullanici.Email!, konu, govde);
+        string konu = hesapAcildi ? "KursPilot – Hesabınız açıldı" : "KursPilot – Şifre sıfırlama kodunuz";
+        return EpostaSablonu.Mesaj(kullanici.Email!, konu, icerik);
     }
 
     private bool SonKodYeniMi(int kullaniciId)

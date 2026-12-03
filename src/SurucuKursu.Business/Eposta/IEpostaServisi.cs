@@ -1,7 +1,10 @@
 namespace SurucuKursu.Business.Eposta;
 
-/// <summary>Gönderilecek düz metin e-posta.</summary>
-public sealed record EpostaMesaji(string Alici, string Konu, string Govde);
+/// <summary>
+/// Gönderilecek e-posta. Govde düz metindir; Html verilirse e-posta tasarımlı (HTML) gönderilir ve
+/// düz metin, HTML gösteremeyen programlar için yedek olarak eklenir. İçerik EpostaSablonu ile hazırlanır.
+/// </summary>
+public sealed record EpostaMesaji(string Alici, string Konu, string Govde, string? Html = null);
 
 /// <summary>
 /// E-posta gönderen servislerin ortak arayüzü. Uygulama hangi yöntemle gönderildiğini bilmez:

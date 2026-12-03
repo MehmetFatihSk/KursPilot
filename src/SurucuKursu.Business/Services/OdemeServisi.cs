@@ -80,7 +80,7 @@ public class OdemeServisi : ServisBase<Odeme>
 
         try
         {
-            _eposta.Gonder(new EpostaMesaji(adres, "KursPilot – Ödemeniz alındı", TesekkurMetni(kursiyer, odeme)));
+            _eposta.Gonder(EpostaSablonu.Mesaj(adres, "KursPilot – Ödemeniz alındı", TesekkurIcerigi(kursiyer, odeme)));
             SonBilgilendirme = $"Bilgilendirme e-postası gönderildi: {adres}" +
                                (_eposta.GercekGonderim ? "" : " (test modu: Postalar klasörüne yazıldı)");
         }
@@ -91,25 +91,34 @@ public class OdemeServisi : ServisBase<Odeme>
         }
     }
 
-    /// <summary>Teşekkür e-postasının metni: ödenen tutar, toplam ödenen ve kalan borç.</summary>
-    private static string TesekkurMetni(Kursiyer kursiyer, Odeme odeme)
+    /// <summary>Teşekkür e-postasının içeriği: ödenen tutar, kurs ücreti, toplam ödenen ve kalan borç.</summary>
+    private static EpostaIcerigi TesekkurIcerigi(Kursiyer kursiyer, Odeme odeme)
     {
         decimal ucret = kursiyer.EhliyetSinifi?.Ucret ?? 0;
         decimal odenen = kursiyer.Odemeler.Sum(o => o.Tutar);
         decimal kalan = Math.Max(0, ucret - odenen);
-        string kalanSatiri = kalan > 0
-            ? $"Kalan borcunuz    : {kalan:N2} TL"
-            : "Kurs ücretinin tamamını ödediniz. Teşekkür ederiz!";
 
-        return $"Merhaba {kursiyer.Ad},\r\n\r\n" +
-               $"{odeme.Tarih:dd.MM.yyyy} tarihli {odeme.Tutar:N2} TL tutarındaki ödemeniz alınmıştır. " +
-               "Ödemeniz için teşekkür ederiz.\r\n\r\n" +
-               $"Ödeme tipi        : {OdemeTipiMetni(odeme.OdemeTipi)}\r\n" +
-               $"Kurs ücreti       : {ucret:N2} TL\r\n" +
-               $"Toplam ödenen     : {odenen:N2} TL\r\n" +
-               $"{kalanSatiri}\r\n\r\n" +
-               "Ödeme geçmişinizi uygulamada \"Ödemelerim\" ekranından görebilirsiniz.\r\n\r\n" +
-               "KursPilot Sürücü Kursu";
+        return new EpostaIcerigi(
+            Baslik: "Ödemeniz alındı",
+            Selam: $"Merhaba {kursiyer.Ad},",
+            Paragraflar: new[]
+            {
+                $"{odeme.Tarih:dd.MM.yyyy} tarihli {odeme.Tutar:N2} TL tutarındaki ödemeniz alınmıştır. Ödemeniz için teşekkür ederiz.",
+                kalan > 0
+                    ? "Güncel ödeme durumunuz aşağıdadır."
+                    : "Kurs ücretinin tamamını ödediniz. Teşekkür ederiz!"
+            })
+        {
+            Bilgiler = new[]
+            {
+                new EpostaBilgisi("Alınan ödeme", $"{odeme.Tutar:N2} TL"),
+                new EpostaBilgisi("Ödeme tipi", OdemeTipiMetni(odeme.OdemeTipi)),
+                new EpostaBilgisi("Kurs ücreti", $"{ucret:N2} TL"),
+                new EpostaBilgisi("Toplam ödenen", $"{odenen:N2} TL"),
+                new EpostaBilgisi("Kalan borcunuz", $"{kalan:N2} TL", Vurgulu: true)
+            },
+            Not = "Ödeme geçmişinizi uygulamada \"Ödemelerim\" ekranından görebilirsiniz."
+        };
     }
 
     /// <summary>Önce kursiyerin doğrulanmış hesap e-postası, yoksa kursiyer kaydındaki e-posta.</summary>

@@ -4,7 +4,7 @@ namespace SurucuKursu.Business.Eposta;
 
 /// <summary>
 /// E-posta ayarları yapılmamışken kullanılan test servisi: e-postayı göndermez,
-/// %LOCALAPPDATA%\KursPilot\Postalar klasörüne metin dosyası olarak yazar.
+/// %LOCALAPPDATA%\KursPilot\Postalar klasörüne metin dosyası (ve tasarımlı e-postalar için .html) olarak yazar.
 /// Böylece uygulama internet ve hesap olmadan da denenebilir (Null Object benzeri yaklaşım).
 /// </summary>
 public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
@@ -24,6 +24,15 @@ public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
             File.WriteAllText(yol,
                 $"Kime : {mesaj.Alici}\r\nKonu : {mesaj.Konu}\r\nTarih: {DateTime.Now:dd.MM.yyyy HH:mm}\r\n\r\n{mesaj.Govde}",
                 Encoding.UTF8);
+
+            // Tasarımlı e-posta, tarayıcıda açılıp görülebilsin diye ayrıca .html olarak yazılır;
+            // gömülü logo, dosyanın içine veri olarak konur
+            if (mesaj.Html is not null)
+            {
+                string logo = "data:image/png;base64," + Convert.ToBase64String(EpostaSablonu.Logo());
+                File.WriteAllText(Path.ChangeExtension(yol, ".html"),
+                                  mesaj.Html.Replace("cid:" + EpostaSablonu.LogoKimligi, logo), Encoding.UTF8);
+            }
         }
         catch (IOException ex)
         {
