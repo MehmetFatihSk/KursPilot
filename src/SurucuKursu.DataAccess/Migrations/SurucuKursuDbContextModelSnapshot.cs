@@ -92,6 +92,9 @@ namespace SurucuKursu.DataAccess.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("HatirlatilanZaman")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("KursiyerId")
                         .HasColumnType("INTEGER");
 

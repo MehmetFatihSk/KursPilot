@@ -71,7 +71,7 @@ public class OdemeServisi : ServisBase<Odeme>
             .Include(k => k.Odemeler)
             .First(k => k.Id == odeme.KursiyerId);
 
-        string? adres = BilgilendirmeAdresi(kursiyer);
+        string? adres = KursiyerAdresi.Bul(kursiyer, _kullaniciRepo);
         if (adres is null)
         {
             SonBilgilendirme = "Kursiyerin kayıtlı e-posta adresi olmadığı için bilgilendirme e-postası gönderilmedi.";
@@ -119,15 +119,6 @@ public class OdemeServisi : ServisBase<Odeme>
             },
             Not = "Ödeme geçmişinizi uygulamada \"Ödemelerim\" ekranından görebilirsiniz."
         };
-    }
-
-    /// <summary>Önce kursiyerin doğrulanmış hesap e-postası, yoksa kursiyer kaydındaki e-posta.</summary>
-    private string? BilgilendirmeAdresi(Kursiyer kursiyer)
-    {
-        Kullanici? hesap = _kullaniciRepo.Sorgula().FirstOrDefault(k => k.KursiyerId == kursiyer.Id);
-        if (hesap is { EmailDogrulandi: true, Email: not null })
-            return hesap.Email;
-        return kursiyer.Email ?? hesap?.Email;
     }
 
     private static string OdemeTipiMetni(OdemeTipi tip) => tip switch

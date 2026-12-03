@@ -46,6 +46,12 @@ public class DireksiyonDersi : BaseEntity
         set => _egitmenNotu = Dogrula.OpsiyonelMetin(value, "Eğitmen notu", 500);
     }
 
+    /// <summary>
+    /// Kursiyere ders hatırlatma e-postasının gönderildiği zaman; henüz gönderilmediyse null.
+    /// Dersin saati, süresi, eğitmeni veya aracı değişirse sıfırlanır ve yeni bilgilerle tekrar hatırlatılır.
+    /// </summary>
+    public DateTime? HatirlatilanZaman { get; set; }
+
     public DateTime BitisZamani => BaslangicZamani.AddMinutes(SureDakika);
 
     /// <summary>İki dersin zaman aralıkları kesişiyor mu? (iptal edilen dersler sayılmaz)</summary>

@@ -1,3 +1,4 @@
+using SurucuKursu.Business;
 using SurucuKursu.Business.Common;
 using SurucuKursu.Entities.Enums;
 using SurucuKursu.UI.Ekranlar;
@@ -55,6 +56,8 @@ public class AnaForm : Form
     private readonly Dictionary<string, Control> _acikSayfalar = new();
     private readonly List<MenuDugmesi> _menuDugmeleri = new();
     private readonly ToolTip _ipuclari = new();
+    private readonly System.Windows.Forms.Timer _hatirlatmaZamanlayicisi = new() { Interval = 30 * 60 * 1000 };   // 30 dakika
+    private bool _hatirlatmaSuruyor;
 
     public AnaForm(Oturum oturum)
     {
@@ -96,6 +99,57 @@ public class AnaForm : Form
         Controls.Add(YanMenuOlustur());
 
         AnaSayfayiAc();
+        HatirlatmalariBaslat();
+    }
+
+    // ---------- Ders hatırlatma e-postaları ----------
+
+    /// <summary>
+    /// Ders planlayabilen roller (yönetici, sekreter) uygulamayı açık tuttuğu sürece, açılıştan kısa süre sonra ve
+    /// ardından her 30 dakikada bir, yaklaşan derslerin kursiyerlerine hatırlatma e-postası gönderilir.
+    /// </summary>
+    private void HatirlatmalariBaslat()
+    {
+        if (!_oturum.YetkisiVar(Yetki.DersPlanla))
+            return;
+
+        _hatirlatmaZamanlayicisi.Tick += (_, _) => HatirlatmalariGonder();
+        _hatirlatmaZamanlayicisi.Start();
+        Shown += (_, _) => HatirlatmalariGonder();
+    }
+
+    /// <summary>
+    /// Gönderim arka planda yapılır; e-postalar gönderilirken pencere donmaz. Önceki tur bitmeden yenisi başlamaz.
+    /// Hatırlatma, kullanıcının o anki işini bölmemesi için mesaj göstermez; gönderilemeyen e-postalar sonraki turda tekrar denenir.
+    /// </summary>
+    private async void HatirlatmalariGonder()
+    {
+        if (_hatirlatmaSuruyor)
+            return;
+
+        _hatirlatmaSuruyor = true;
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var servisler = new Servisler(_oturum);
+                servisler.Hatirlatma.YaklasanDersleriHatirlat(DateTime.Now);
+            });
+        }
+        catch (Exception)
+        {
+            // Bağlantı yoksa veya veritabanı meşgulse bu tur atlanır
+        }
+        finally
+        {
+            _hatirlatmaSuruyor = false;
+        }
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _hatirlatmaZamanlayicisi.Dispose();
+        base.OnFormClosed(e);
     }
 
     /// <summary>Kullanıcı "Oturumu Kapat" dediyse true; Program giriş ekranına geri döner.</summary>

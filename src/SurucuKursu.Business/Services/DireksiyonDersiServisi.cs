@@ -133,6 +133,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
 
         DateTime eskiBaslangic = ders.BaslangicZamani;
         int eskiArac = ders.AracId;
+        DateTime? eskiHatirlatma = ders.HatirlatilanZaman;
         try
         {
             ders.BaslangicZamani = yeniBaslangic;
@@ -156,6 +157,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
             // Taşıma olmadıysa ders, bağlamda da eski hâline döner
             ders.BaslangicZamani = eskiBaslangic;
             ders.AracId = eskiArac;
+            ders.HatirlatilanZaman = eskiHatirlatma;
             throw;
         }
     }
@@ -245,6 +247,25 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
             }
         }
         return new OneriKayitSonucu(kaydedilen, atlananlar);
+    }
+
+    /// <summary>
+    /// Güncellemede dersin saati, süresi, eğitmeni veya aracı değiştiyse hatırlatma işareti kaldırılır;
+    /// böylece kursiyere yeni bilgilerle tekrar hatırlatma e-postası gider (DersHatirlatmaServisi).
+    /// </summary>
+    protected override void GuncellemeOncesiKontrol(DireksiyonDersi ders)
+    {
+        OrtakKontrol(ders);
+        if (ders.HatirlatilanZaman is null)
+            return;
+
+        var kayitli = Repo.Sorgula().AsNoTracking()
+            .Where(d => d.Id == ders.Id)
+            .Select(d => new { d.BaslangicZamani, d.SureDakika, d.EgitmenId, d.AracId })
+            .First();
+        if (kayitli.BaslangicZamani != ders.BaslangicZamani || kayitli.SureDakika != ders.SureDakika
+            || kayitli.EgitmenId != ders.EgitmenId || kayitli.AracId != ders.AracId)
+            ders.HatirlatilanZaman = null;
     }
 
     protected override void OrtakKontrol(DireksiyonDersi ders)
