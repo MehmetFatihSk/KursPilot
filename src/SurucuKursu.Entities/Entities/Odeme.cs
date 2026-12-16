@@ -3,6 +3,7 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Entities.Entities;
 
+/// <summary>Kursiyerin kurs ücreti için yaptığı bir ödeme.</summary>
 public class Odeme : BaseEntity
 {
     private decimal _tutar;

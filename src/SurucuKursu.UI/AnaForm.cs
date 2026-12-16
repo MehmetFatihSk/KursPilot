@@ -59,6 +59,7 @@ public class AnaForm : Form
     private readonly System.Windows.Forms.Timer _hatirlatmaZamanlayicisi = new() { Interval = 30 * 60 * 1000 };   // 30 dakika
     private bool _hatirlatmaSuruyor;
 
+    /// <summary>Ana pencere kurulur: üstte başlık çubuğu, solda yan menü, ortada sayfa alanı; açılışta ana sayfa gösterilir.</summary>
     public AnaForm(Oturum oturum)
     {
         _oturum = oturum;
@@ -146,6 +147,7 @@ public class AnaForm : Form
         }
     }
 
+    /// <summary>Pencere kapanırken hatırlatma zamanlayıcısı durdurulur.</summary>
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _hatirlatmaZamanlayicisi.Dispose();
@@ -167,6 +169,7 @@ public class AnaForm : Form
         return yanMenu;
     }
 
+    /// <summary>Yan menünün en üstündeki logo ve uygulama adı.</summary>
     private static Panel Logo()
     {
         var logo = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Tema.YanMenu };
@@ -239,6 +242,7 @@ public class AnaForm : Form
     /// <summary>Yan menü öğelerinin genişliği. Dikey kaydırma çubuğu çıktığında yatay çubuk oluşmaması için panelden dardır.</summary>
     private const int MenuGenisligi = 236;
 
+    /// <summary>Yan menüye tıklanınca verilen ekranı açan bir düğme ekler.</summary>
     private MenuDugmesi MenuOgesi(string simge, string baslik, Action tiklaninca)
     {
         var dugme = new MenuDugmesi(simge, baslik) { Dock = DockStyle.None, Width = MenuGenisligi, Height = 40, Margin = new Padding(0) };
@@ -269,9 +273,11 @@ public class AnaForm : Form
 
     // ---------- Sayfa gösterimi ----------
 
+    /// <summary>Role göre içeriği değişen ana sayfayı açar.</summary>
     private void AnaSayfayiAc() =>
         SayfaGoster("Genel bakış", AnaSayfaBasligi, () => new AnaSayfa(_oturum, EkranAcBasligaGore));
 
+    /// <summary>Menüde seçilen ekranı açar; ekran henüz yazılmadıysa yer tutucu sayfa gösterilir.</summary>
     private void EkranAc(EkranTanimi ekran) =>
         SayfaGoster(ekran.Grup, ekran.Baslik, () => ekran.Olustur?.Invoke(_oturum) ?? YapimAsamasinda(ekran));
 
@@ -311,6 +317,7 @@ public class AnaForm : Form
         }
     }
 
+    /// <summary>Henüz yazılmamış ekranlar için "bir sonraki adımda eklenecek" sayfası.</summary>
     private static Control YapimAsamasinda(EkranTanimi ekran)
     {
         var kart = new KartPanel { Dock = DockStyle.Fill, Padding = new Padding(40) };
@@ -325,6 +332,7 @@ public class AnaForm : Form
 
     // ---------- Hesap ----------
 
+    /// <summary>Şifre değiştirme penceresini açar.</summary>
     private void SifreDegistir()
     {
         using var form = new SifreDegistirForm(_oturum);
@@ -332,6 +340,7 @@ public class AnaForm : Form
             Mesaj.Bilgi("Şifreniz değiştirildi.");
     }
 
+    /// <summary>Onay alınırsa oturum kapatılır ve giriş ekranına dönülür.</summary>
     private void OturumuKapat()
     {
         if (!Mesaj.Onay("Oturumu kapatmak istiyor musunuz?"))

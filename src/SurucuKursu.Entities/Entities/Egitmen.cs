@@ -2,6 +2,7 @@ using SurucuKursu.Entities.Common;
 
 namespace SurucuKursu.Entities.Entities;
 
+/// <summary>Direksiyon dersi veren eğitmen; kişi bilgileri Kisi sınıfından gelir (kalıtım).</summary>
 public class Egitmen : Kisi
 {
     public DateTime IseBaslamaTarihi { get; set; } = DateTime.Today;

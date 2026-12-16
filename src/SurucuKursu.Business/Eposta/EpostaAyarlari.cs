@@ -25,6 +25,7 @@ public sealed class EpostaAyarlari
 
     public bool Yapilandirildi => !string.IsNullOrWhiteSpace(KullaniciAdi) && !string.IsNullOrWhiteSpace(Sifre);
 
+    /// <summary>E-posta ayarları appsettings.json dosyasından okunur; şifre yoksa ortam değişkenine bakılır.</summary>
     public static EpostaAyarlari Oku()
     {
         IConfigurationSection bolum = BaglantiAyarlari.Yapilandirma().GetSection("Eposta");

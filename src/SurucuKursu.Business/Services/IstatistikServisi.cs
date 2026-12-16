@@ -50,6 +50,7 @@ public class IstatistikServisi
     private readonly IRepository<Sinav> _sinavRepo;
     private readonly Oturum? _oturum;
 
+    /// <summary>İstatistikler için gereken tablolar dışarıdan verilir.</summary>
     public IstatistikServisi(IRepository<Kursiyer> kursiyerRepo, IRepository<Odeme> odemeRepo,
                              IRepository<DireksiyonDersi> dersRepo, IRepository<Sinav> sinavRepo, Oturum? oturum)
     {
@@ -60,9 +61,11 @@ public class IstatistikServisi
         _oturum = oturum;
     }
 
+    /// <summary>Rapor görüntüleme yetkisi yoksa işlem durdurulur.</summary>
     private void RaporYetkisiGerekli() =>
         (_oturum ?? throw new YetkisizIslemException()).YetkiGerekli(Yetki.RaporGoruntule);
 
+    /// <summary>Dashboard ekranındaki kutucuk ve grafiklerin bütün verileri tek seferde hesaplanır.</summary>
     public DashboardVerisi DashboardOzeti()
     {
         RaporYetkisiGerekli();
@@ -123,6 +126,7 @@ public class IstatistikServisi
             .ToList();
     }
 
+    /// <summary>Bir eğitmenin derslerinden durumlara göre sayılar, toplam saat ve ortalama puan hesaplanır.</summary>
     private static EgitmenRaporSatiri EgitmenSatiri(string egitmen, List<DireksiyonDersi> dersler)
     {
         List<DireksiyonDersi> tamamlanan = dersler.Where(d => d.Durum == DersDurumu.Tamamlandi).ToList();
@@ -162,6 +166,7 @@ public class IstatistikServisi
             .ToList();
     }
 
+    /// <summary>Sınavlardan kaçının başarılı olduğu sayılır.</summary>
     private static SinavBasarisi Basari(IEnumerable<Sinav> sinavlar)
     {
         List<Sinav> liste = sinavlar.ToList();

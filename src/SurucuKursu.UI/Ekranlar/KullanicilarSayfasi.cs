@@ -9,6 +9,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Kullanıcı listesindeki bir satır: kullanıcı adı, rol, kişi, e-posta ve durum.</summary>
 public sealed class KullaniciSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -23,6 +24,7 @@ public sealed class KullaniciSatiri
     [DisplayName("E-posta Durumu")] public string EpostaDurumMetni { get; init; } = "";
     [DisplayName("Hesap")] public string Durum { get; init; } = "";
 
+    /// <summary>Kullanıcı kaydından tablo satırı oluşturur; e-postanın doğrulanıp doğrulanmadığı da gösterilir.</summary>
     public static KullaniciSatiri Olustur(Kullanici k)
     {
         int eposta = string.IsNullOrEmpty(k.Email) ? 0 : k.EmailDogrulandi ? 2 : 1;
@@ -49,6 +51,7 @@ public sealed class KullaniciSatiri
 /// </summary>
 public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
 {
+    /// <summary>Kullanıcı listesi kurulur: hesap açma, kod gönderme, aktiflik ve silme düğmeleri.</summary>
     public KullanicilarSayfasi(Oturum oturum) : base(oturum)
     {
         DugmeEkle("+  Personel Hesabı", YeniPersonel, tur: DugmeTuru.Birincil);
@@ -60,6 +63,7 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
 
     protected override string KayitAdi => "hesap";
 
+    /// <summary>Kullanıcılar arama metnine göre süzülerek listelenir.</summary>
     protected override List<KullaniciSatiri> SatirlariGetir(Servisler servisler, string arama) =>
         servisler.Kullanici.Listele()
             .Select(KullaniciSatiri.Olustur)
@@ -67,8 +71,10 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
                         Metinler.Icerir(s.Email, arama))
             .ToList();
 
+    /// <summary>İki satırın aynı kullanıcıya ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(KullaniciSatiri a, KullaniciSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(KullaniciSatiri.KullaniciAdi)]!.DefaultCellStyle.Font = Tema.GovdeKalin;
@@ -78,6 +84,7 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
                 satir.DefaultCellStyle.ForeColor = Tema.SolukYazi;
     }
 
+    /// <summary>Rol, e-posta ve durum sütunlarının rozet renkleri belirlenir.</summary>
     protected override Color? RozetRengi(string sutunAdi, KullaniciSatiri satir) => sutunAdi switch
     {
         nameof(KullaniciSatiri.Rol) => satir.RolDegeri switch
@@ -92,18 +99,21 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
         _ => null
     };
 
+    /// <summary>Yönetici veya sekreter hesabı açma penceresini açar.</summary>
     private void YeniPersonel()
     {
         using var form = new PersonelHesabiForm(Oturum);
         HesapFormuSonucu(form, form.ShowDialog(this), () => form.Sonuc, form.KullaniciAdi);
     }
 
+    /// <summary>Eğitmen hesabı açma penceresini açar.</summary>
     private void YeniEgitmen()
     {
         using var form = new EgitmenHesabiForm(Oturum);
         HesapFormuSonucu(form, form.ShowDialog(this), () => form.Sonuc, form.KullaniciAdi);
     }
 
+    /// <summary>Hesap açıldıysa liste yenilenir ve kodun gönderildiği bildirilir.</summary>
     private void HesapFormuSonucu(Form form, DialogResult sonuc, Func<KodGonderimSonucu?> gonderim, string kullaniciAdi)
     {
         if (sonuc != DialogResult.OK || gonderim() is not { } g)
@@ -112,6 +122,7 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
         Bildirim.KodGonderildi(g, $"'{kullaniciAdi}' hesabı açıldı.");
     }
 
+    /// <summary>Seçili kullanıcıya yeni bir doğrulama kodu gönderilir.</summary>
     private void KodGonder()
     {
         KullaniciSatiri satir = Secili!;
@@ -127,6 +138,7 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
         Bildirim.KodGonderildi(gonderim);
     }
 
+    /// <summary>Onay alınırsa seçili hesap aktif veya pasif yapılır.</summary>
     private void AktiflikDegistir()
     {
         KullaniciSatiri satir = Secili!;
@@ -137,6 +149,7 @@ public class KullanicilarSayfasi : ListeSayfasi<KullaniciSatiri>
         Yenile();
     }
 
+    /// <summary>Onay alınırsa hesap silinir; kişinin kursiyer veya eğitmen kaydı silinmez.</summary>
     private void Sil()
     {
         KullaniciSatiri satir = Secili!;
@@ -156,6 +169,7 @@ public class PersonelHesabiForm : DiyalogFormu
     private readonly TextBox _email;
     private readonly ComboBox _rol;
 
+    /// <summary>Yönetici veya sekreter hesabı açma penceresi: kullanıcı adı, e-posta ve rol.</summary>
     public PersonelHesabiForm(Oturum oturum) : base("Personel hesabı aç", "Hesabı Aç ve Kod Gönder", simge: Tema.Simgeler.Yonetici)
     {
         _oturum = oturum;
@@ -171,6 +185,7 @@ public class PersonelHesabiForm : DiyalogFormu
     public string KullaniciAdi => _kullaniciAdi.Text;
     public KodGonderimSonucu? Sonuc { get; private set; }
 
+    /// <summary>Hesap açılır ve kişinin e-postasına şifre belirleme kodu gönderilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);
@@ -187,6 +202,7 @@ public class EgitmenHesabiForm : DiyalogFormu
     private readonly TextBox _email;
     private readonly Dictionary<int, Egitmen> _egitmenler;
 
+    /// <summary>Kayıtlı bir eğitmen için giriş hesabı açma penceresi.</summary>
     public EgitmenHesabiForm(Oturum oturum) : base("Eğitmen hesabı aç", "Hesabı Aç ve Kod Gönder", simge: Tema.Simgeler.Kisi)
     {
         _oturum = oturum;
@@ -218,6 +234,7 @@ public class EgitmenHesabiForm : DiyalogFormu
     public string KullaniciAdi => _kullaniciAdi.Text;
     public KodGonderimSonucu? Sonuc { get; private set; }
 
+    /// <summary>Seçilen eğitmen için hesap açılır ve e-postasına şifre belirleme kodu gönderilir.</summary>
     protected override void Kaydet()
     {
         int egitmenId = SeciliDeger<int>(_egitmen, "Eğitmen");

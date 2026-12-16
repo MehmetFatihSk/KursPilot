@@ -4,8 +4,10 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI;
 
+/// <summary>Uygulamanın başlangıç noktası.</summary>
 internal static class Program
 {
+    /// <summary>Veritabanı hazırlanır, gerekirse ilk yönetici oluşturulur, giriş ekranı açılır; oturum kapatılırsa giriş ekranına dönülür.</summary>
     [STAThread]
     private static void Main()
     {

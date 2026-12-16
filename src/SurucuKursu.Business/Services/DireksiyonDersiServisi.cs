@@ -7,12 +7,14 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Business.Services;
 
+/// <summary>Direksiyon derslerinin iş kuralları: planlama, çakışma kontrolü, tamamlama, iptal, taşıma ve otomatik planlama.</summary>
 public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
 {
     private readonly IRepository<Kursiyer> _kursiyerRepo;
     private readonly IRepository<Egitmen> _egitmenRepo;
     private readonly IRepository<Arac> _aracRepo;
 
+    /// <summary>Ders kuralları için gereken tablolar (kursiyer, eğitmen, araç) dışarıdan verilir.</summary>
     public DireksiyonDersiServisi(IRepository<DireksiyonDersi> repo, IRepository<Kursiyer> kursiyerRepo,
                                   IRepository<Egitmen> egitmenRepo, IRepository<Arac> aracRepo, Oturum? oturum)
         : base(repo, oturum)
@@ -26,6 +28,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
     protected override Yetki OkumaYetkisi => Yetki.DersGoruntule;
     protected override Yetki YazmaYetkisi => Yetki.DersPlanla;
 
+    /// <summary>Dersler kursiyer, eğitmen ve araç bilgileriyle birlikte, en yenisi üstte listelenir.</summary>
     protected override List<DireksiyonDersi> TumKayitlar() =>
         DetayliSorgu().OrderByDescending(d => d.BaslangicZamani).ToList();
 
@@ -103,6 +106,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
         Kaydet();
     }
 
+    /// <summary>Yalnızca planlanmış bir ders iptal edilebilir; iptal edilen ders çakışma hesabına katılmaz.</summary>
     public void DersiIptalEt(int dersId)
     {
         YetkiGerekli(YazmaYetkisi);
@@ -268,6 +272,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
             ders.HatirlatilanZaman = null;
     }
 
+    /// <summary>Ders kuralları: kursiyer, eğitmen ve araç aktif olmalı, araç sınıfa uygun olmalı, çakışma olmamalı.</summary>
     protected override void OrtakKontrol(DireksiyonDersi ders)
     {
         Kursiyer kursiyer = _kursiyerRepo.GetirId(ders.KursiyerId)
@@ -357,6 +362,7 @@ public class DireksiyonDersiServisi : ServisBase<DireksiyonDersi>
         return mesajlar;
     }
 
+    /// <summary>Ders sorgusu kursiyer, eğitmen ve araç bilgileri de yüklenecek şekilde hazırlanır.</summary>
     private IQueryable<DireksiyonDersi> DetayliSorgu() =>
         Repo.Sorgula()
             .Include(d => d.Kursiyer)

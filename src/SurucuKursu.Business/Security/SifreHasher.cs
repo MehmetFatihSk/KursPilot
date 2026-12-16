@@ -12,6 +12,7 @@ internal static class SifreHasher
     private const int TuzBoyutu = 16;
     private const int HashBoyutu = 32;
 
+    /// <summary>Rastgele tuz üretilir, şifre PBKDF2 ile hash'lenir; sonuç "tekrar sayısı.tuz.hash" biçiminde saklanır.</summary>
     public static string Hashle(string sifre)
     {
         byte[] tuz = RandomNumberGenerator.GetBytes(TuzBoyutu);
@@ -20,6 +21,7 @@ internal static class SifreHasher
         return $"{Iterasyon}.{Convert.ToBase64String(tuz)}.{Convert.ToBase64String(hash)}";
     }
 
+    /// <summary>Girilen şifre, kayıtlı tuzla aynı yöntemle hash'lenir ve kayıtlı hash ile karşılaştırılır.</summary>
     public static bool Dogrula(string sifre, string kayitliHash)
     {
         string[] parcalar = kayitliHash.Split('.');

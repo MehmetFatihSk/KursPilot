@@ -32,6 +32,7 @@ public class DersHatirlatmaServisi
     private readonly IEpostaServisi _eposta;
     private readonly Oturum? _oturum;
 
+    /// <summary>Hatırlatma için gereken tablolar ve e-posta servisi dışarıdan verilir.</summary>
     public DersHatirlatmaServisi(IRepository<DireksiyonDersi> dersRepo, IRepository<Kullanici> kullaniciRepo,
                                  IEpostaServisi eposta, Oturum? oturum)
     {

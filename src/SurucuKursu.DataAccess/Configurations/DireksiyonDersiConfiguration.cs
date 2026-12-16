@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>DireksiyonDersleri tablosunun ayarları (Fluent API).</summary>
 public class DireksiyonDersiConfiguration : IEntityTypeConfiguration<DireksiyonDersi>
 {
+    /// <summary>Tablo adı, ilişkiler ve çakışma sorgularını hızlandıran indeksler burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<DireksiyonDersi> builder)
     {
         builder.ToTable("DireksiyonDersleri");

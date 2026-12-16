@@ -23,6 +23,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
     private readonly Label _sayac;
     private readonly List<(Button Dugme, bool SecimGerekli)> _dugmeler = new();
 
+    /// <summary>Liste sayfası kurulur: üstte arama ve düğmeler, ortada tablo, altta kayıt sayacı.</summary>
     protected ListeSayfasi(Oturum oturum)
     {
         Oturum = oturum;
@@ -180,6 +181,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
         });
     }
 
+    /// <summary>Sayfa açılınca kayıtlar yüklenir.</summary>
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -204,6 +206,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
         }
     }
 
+    /// <summary>Seçim gerektiren düğmeler yalnızca bir satır seçiliyken etkin olur.</summary>
     private void DugmeleriGuncelle()
     {
         bool secimVar = Secili is not null;
@@ -211,6 +214,7 @@ public abstract class ListeSayfasi<TSatir> : UserControl where TSatir : class
             dugme.Enabled = !secimGerekli || secimVar;
     }
 
+    /// <summary>Durum sütunlarındaki değerler düz metin yerine renkli rozet olarak çizilir.</summary>
     private void RozetCiz(object? sender, DataGridViewCellPaintingEventArgs e)
     {
         if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Graphics is null)

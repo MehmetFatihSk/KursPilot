@@ -29,6 +29,7 @@ public class SinavForm : DiyalogFormu
     private readonly Dictionary<int, Kursiyer> _kursiyerler;
     private readonly List<Arac> _araclar;
 
+    /// <summary>Sınav sonucu girme penceresi: kursiyer, sınav türü, tarih ve sonuç alanları.</summary>
     public SinavForm(Oturum oturum) : base("Sınav sonucu gir", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Mezuniyet)
     {
         _oturum = oturum;
@@ -73,6 +74,7 @@ public class SinavForm : DiyalogFormu
     private Kursiyer? SeciliKursiyer =>
         _kursiyer.SelectedItem is Metinler.Secenek<int> s ? _kursiyerler[s.Deger] : null;
 
+    /// <summary>Direksiyon sınavı için kursiyerin ehliyet sınıfına uygun araçlar listelenir.</summary>
     private void AraclariDoldur()
     {
         _arac.Items.Clear();
@@ -143,6 +145,7 @@ public class SinavForm : DiyalogFormu
         return $"Direksiyon sınavına girebilir.   Sonuç: {secim}";
     }
 
+    /// <summary>Seçilen sınav türüne göre teorik veya direksiyon sınavı oluşturulur ve kaydedilir.</summary>
     protected override void Kaydet()
     {
         int kursiyerId = SeciliDeger<int>(_kursiyer, "Kursiyer");

@@ -26,6 +26,7 @@ public class KursiyerForm : DiyalogFormu
     private readonly DateTimePicker _kayitTarihi;
     private readonly ComboBox _durum;
 
+    /// <summary>Kursiyer ekleme, düzenleme veya görüntüleme penceresi; kayıtlı kursiyerde "Ödeme Al" ve "Giriş Hesabı" düğmeleri de vardır.</summary>
     public KursiyerForm(Oturum oturum, int? kursiyerId, bool saltOkunur)
         : base(kursiyerId is null ? "Yeni kursiyer" : saltOkunur ? "Kursiyer bilgileri" : "Kursiyeri düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Kisiler)
     {
@@ -57,6 +58,7 @@ public class KursiyerForm : DiyalogFormu
             EkDugmeEkle("Ödeme Al", () => OdemeAl(kid));
     }
 
+    /// <summary>Bu kursiyer için ödeme alma penceresini açar.</summary>
     private void OdemeAl(int kursiyerId)
     {
         using var form = new OdemeForm(_oturum, null, kursiyerId);
@@ -64,6 +66,7 @@ public class KursiyerForm : DiyalogFormu
             Mesaj.Bilgi("Ödeme kaydedildi." + (form.Bilgilendirme is null ? "" : "\n\n" + form.Bilgilendirme));
     }
 
+    /// <summary>Kursiyerin giriş hesabı penceresini açar; kod gönderildiyse bildirilir.</summary>
     private void GirisHesabi(int kursiyerId)
     {
         using var form = new KursiyerHesabiForm(_oturum, kursiyerId);
@@ -74,6 +77,7 @@ public class KursiyerForm : DiyalogFormu
     /// <summary>Kaydedilen kursiyerin Id'si; liste ekranı yeni kaydı seçmek için kullanır.</summary>
     public int KaydedilenId { get; private set; }
 
+    /// <summary>Ehliyet sınıfları ve (düzenlemede) kursiyerin bilgileri forma yüklenir.</summary>
     private void Yukle()
     {
         using var servisler = new Servisler(_oturum);
@@ -106,6 +110,7 @@ public class KursiyerForm : DiyalogFormu
                      $"{k.EhliyetSinifi?.GerekliDireksiyonSaati} saat   ·   Kalan borç: {Metinler.Para(k.KalanBorc)}");
     }
 
+    /// <summary>Formdaki bilgiler kursiyere aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);

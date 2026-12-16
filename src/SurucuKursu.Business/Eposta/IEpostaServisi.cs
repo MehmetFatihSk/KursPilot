@@ -24,6 +24,7 @@ public interface IEpostaServisi
 /// <summary>E-posta gönderilemediğinde fırlatılır; mesajı kullanıcıya gösterilecek şekilde yazılır.</summary>
 public class EpostaException : Exception
 {
+    /// <summary>E-posta gönderim hatasını, kullanıcıya gösterilecek mesajla birlikte bildirir.</summary>
     public EpostaException(string mesaj, Exception? icHata = null) : base(mesaj, icHata)
     {
     }

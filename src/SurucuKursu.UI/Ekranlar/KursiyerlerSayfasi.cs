@@ -48,6 +48,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
     private readonly CheckBox _ayrilanlar;
     private readonly bool _yonetebilir;
 
+    /// <summary>Kursiyer listesi kurulur; ekleme, silme ve "Ayrıldı" düğmeleri yalnızca yetkili rollere gösterilir.</summary>
     public KursiyerlerSayfasi(Oturum oturum) : base(oturum)
     {
         _yonetebilir = oturum.YetkisiVar(Yetki.KursiyerYonet);
@@ -63,16 +64,20 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
 
     protected override string KayitAdi => "kursiyer";
 
+    /// <summary>Kursiyerler arama metnine göre listelenir; ayrılanlar yalnızca istenirse gösterilir.</summary>
     protected override List<KursiyerSatiri> SatirlariGetir(Servisler servisler, string arama) =>
         servisler.Kursiyer.Ara(arama)
             .Where(k => _ayrilanlar.Checked || k.Durum != KursiyerDurumu.Ayrildi)
             .Select(KursiyerSatiri.Olustur)
             .ToList();
 
+    /// <summary>İki satırın aynı kursiyere ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(KursiyerSatiri a, KursiyerSatiri b) => a.Id == b.Id;
 
+    /// <summary>Satıra çift tıklanınca kursiyer penceresi açılır.</summary>
     protected override void SatirAc(KursiyerSatiri satir) => Ac(satir);
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(KursiyerSatiri.KayitTarihi)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
@@ -89,6 +94,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
         }
     }
 
+    /// <summary>Durum sütununun rozet rengi kursiyerin durumuna göre belirlenir.</summary>
     protected override Color? RozetRengi(string sutunAdi, KursiyerSatiri satir) =>
         sutunAdi != nameof(KursiyerSatiri.Durum) ? null : satir.DurumDegeri switch
         {
@@ -98,6 +104,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
             _ => Tema.Gri
         };
 
+    /// <summary>Yeni kursiyer penceresini açar.</summary>
     private void YeniKursiyer()
     {
         using var form = new KursiyerForm(Oturum, kursiyerId: null, saltOkunur: false);
@@ -105,6 +112,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
             Yenile(s => s.Id == form.KaydedilenId);
     }
 
+    /// <summary>Kursiyer penceresini açar; yetkisi olmayan yalnızca görüntüler.</summary>
     private void Ac(KursiyerSatiri satir)
     {
         using var form = new KursiyerForm(Oturum, satir.Id, saltOkunur: !_yonetebilir);
@@ -112,6 +120,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
             Yenile();
     }
 
+    /// <summary>Onay alınırsa kursiyer "Ayrıldı" olarak işaretlenir; geçmiş kayıtları korunur.</summary>
     private void AyrildiIsaretle()
     {
         KursiyerSatiri satir = Secili!;
@@ -123,6 +132,7 @@ public class KursiyerlerSayfasi : ListeSayfasi<KursiyerSatiri>
         Yenile();
     }
 
+    /// <summary>Onay alınırsa kursiyer silinir; geçmiş kaydı varsa iş katmanı izin vermez.</summary>
     private void Sil(KursiyerSatiri satir)
     {
         if (!Mesaj.Onay($"{satir.AdSoyad} kalıcı olarak silinsin mi?"))

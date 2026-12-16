@@ -18,6 +18,7 @@ public abstract class GrafikBase : Control
     private readonly ToolTip _ipucu = new();
     private IReadOnlyList<GrafikDegeri> _degerler = Array.Empty<GrafikDegeri>();
 
+    /// <summary>Grafiklerin ortak görünüm ayarları.</summary>
     protected GrafikBase()
     {
         BackColor = Tema.Kart;
@@ -36,11 +37,13 @@ public abstract class GrafikBase : Control
     /// <summary>Farenin üzerinde olduğu öğenin sırası; hiçbirinin üzerinde değilse -1.</summary>
     protected int UzerindekiOge { get; private set; } = -1;
 
+    /// <summary>Her grafik türü kendi çizimini yapar (çok biçimlilik).</summary>
     protected abstract void GrafigiCiz(Graphics g);
 
     /// <summary>Verilen noktadaki öğenin sırası; nokta bir öğenin alanında değilse -1.</summary>
     protected abstract int OgeBul(Point nokta);
 
+    /// <summary>Veri yoksa "Gösterilecek veri yok" yazılır, varsa grafik çizilir.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(BackColor);
@@ -54,6 +57,7 @@ public abstract class GrafikBase : Control
         GrafigiCiz(e.Graphics);
     }
 
+    /// <summary>Fare bir çubuğun üzerine gelince çubuk koyulaşır ve değeri ipucu olarak gösterilir.</summary>
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -69,6 +73,7 @@ public abstract class GrafikBase : Control
             _ipucu.Show($"{_degerler[oge].Etiket}: {_degerler[oge].DegerMetni}", this, e.X + 14, e.Y + 18);
     }
 
+    /// <summary>Fare grafikten çıkınca vurgu ve ipucu kaldırılır.</summary>
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
@@ -77,6 +82,7 @@ public abstract class GrafikBase : Control
         Invalidate();
     }
 
+    /// <summary>Farenin üzerindeki çubuk koyu, diğerleri normal mavi çizilir.</summary>
     protected Color CubukRengi(int sira) => sira == UzerindekiOge ? Tema.BirincilKoyu : Tema.Birincil;
 
     /// <summary>Çubuğu çizer: değerin bittiği uç yuvarlatılır, taban (başlangıç çizgisi) tarafı düz kalır.</summary>
@@ -126,6 +132,7 @@ public class SutunGrafigi : GrafikBase
 
     private int DilimGenisligi => Math.Max(1, CizimAlani.Width / Math.Max(1, Degerler.Count));
 
+    /// <summary>Sütun grafiği çizilir: eksen çizgileri, sütunlar, ay adları ve son ayın değeri.</summary>
     protected override void GrafigiCiz(Graphics g)
     {
         Rectangle alan = CizimAlani;
@@ -196,6 +203,7 @@ public class YatayCubukGrafigi : GrafikBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double? UstSinir { get; set; }
 
+    /// <summary>Yatay çubuk grafiği çizilir: solda ad, ortada çubuk, sağda değer.</summary>
     protected override void GrafigiCiz(Graphics g)
     {
         double ust = UstSinir ?? Degerler.Max(d => d.Deger);
@@ -219,6 +227,7 @@ public class YatayCubukGrafigi : GrafikBase
         }
     }
 
+    /// <summary>Farenin bulunduğu satırdaki çubuğun sırası bulunur.</summary>
     protected override int OgeBul(Point nokta)
     {
         int sira = nokta.Y / SatirYuksekligi;

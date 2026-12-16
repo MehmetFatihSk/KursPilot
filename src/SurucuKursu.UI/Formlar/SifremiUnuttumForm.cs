@@ -11,6 +11,7 @@ public class SifremiUnuttumForm : DiyalogFormu
 {
     private readonly TextBox _kimlik;
 
+    /// <summary>Kullanıcı adı veya e-posta girilen ve kod istenen pencere.</summary>
     public SifremiUnuttumForm(string? kullaniciAdi = null) : base("Şifremi unuttum", "Kod Gönder", markali: true)
     {
         Text = "KursPilot – Şifremi Unuttum";
@@ -22,6 +23,7 @@ public class SifremiUnuttumForm : DiyalogFormu
     /// <summary>Kod formuna aktarılan kullanıcı adı; e-posta yazıldıysa boş döner.</summary>
     public string GirilenKullaniciAdi => _kimlik.Text.Contains('@') ? "" : _kimlik.Text.Trim();
 
+    /// <summary>Hesaba kayıtlı e-posta adresine şifre sıfırlama kodu gönderilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler();

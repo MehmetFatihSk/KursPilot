@@ -12,6 +12,7 @@ public sealed class SmtpEpostaServisi : IEpostaServisi
 {
     private readonly EpostaAyarlari _ayarlar;
 
+    /// <summary>Gönderen hesap bilgileri eksikse servis oluşturulmaz.</summary>
     public SmtpEpostaServisi(EpostaAyarlari ayarlar)
     {
         if (!ayarlar.Yapilandirildi)
@@ -23,6 +24,7 @@ public sealed class SmtpEpostaServisi : IEpostaServisi
 
     public bool GercekGonderim => true;
 
+    /// <summary>E-posta hazırlanır ve SMTP sunucusu üzerinden gönderilir; hatalar anlaşılır mesajlara çevrilir.</summary>
     public void Gonder(EpostaMesaji mesaj)
     {
         using var eposta = new MailMessage

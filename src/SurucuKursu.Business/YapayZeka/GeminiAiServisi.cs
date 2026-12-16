@@ -20,6 +20,7 @@ public sealed class GeminiAiServisi : IAiServisi
 
     private readonly YapayZekaAyarlari _ayarlar;
 
+    /// <summary>API anahtarı tanımlı değilse servis oluşturulmaz.</summary>
     public GeminiAiServisi(YapayZekaAyarlari ayarlar)
     {
         if (!ayarlar.Yapilandirildi)
@@ -29,6 +30,7 @@ public sealed class GeminiAiServisi : IAiServisi
 
     public string SaglayiciAdi => $"Google Gemini ({_ayarlar.Model})";
 
+    /// <summary>Sistem talimatı ve sohbet geçmişi Gemini API'sine gönderilir, gelen yanıt metni döndürülür.</summary>
     public async Task<string> YanitUretAsync(string sistemTalimati, IReadOnlyList<SohbetMesaji> mesajlar,
                                              CancellationToken iptal = default)
     {
@@ -79,6 +81,7 @@ public sealed class GeminiAiServisi : IAiServisi
         }
     }
 
+    /// <summary>Gemini'nin JSON yanıtından yanıt metni çıkarılır; güvenlik filtresine takılan yanıtlar hata olarak bildirilir.</summary>
     private static string MetniAyikla(string json)
     {
         using JsonDocument belge = JsonDocument.Parse(json);
@@ -120,6 +123,7 @@ public sealed class GeminiAiServisi : IAiServisi
         return sonuc;
     }
 
+    /// <summary>API'den gelen hata kodları kullanıcının anlayacağı Türkçe mesajlara çevrilir.</summary>
     private static YapayZekaException HatayiCevir(HttpStatusCode kod, string json) => kod switch
     {
         HttpStatusCode.BadRequest when json.Contains("API_KEY_INVALID") =>

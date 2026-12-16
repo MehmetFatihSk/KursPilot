@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>Kursiyerler tablosunun ayarları; kişi alanlarının ortak ayarları KisiConfiguration'dan gelir.</summary>
 public class KursiyerConfiguration : KisiConfiguration<Kursiyer>
 {
+    /// <summary>Önce ortak kişi ayarları uygulanır, ardından kursiyere özel ayarlar yapılır.</summary>
     public override void Configure(EntityTypeBuilder<Kursiyer> builder)
     {
         base.Configure(builder);

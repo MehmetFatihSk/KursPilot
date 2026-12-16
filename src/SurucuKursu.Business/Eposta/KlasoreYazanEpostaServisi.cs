@@ -13,6 +13,7 @@ public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
 
     public bool GercekGonderim => false;
 
+    /// <summary>E-posta gönderilmez; tarih ve alıcı adıyla isimlendirilen bir dosyaya yazılır.</summary>
     public void Gonder(EpostaMesaji mesaj)
     {
         try
@@ -40,6 +41,7 @@ public sealed class KlasoreYazanEpostaServisi : IEpostaServisi
         }
     }
 
+    /// <summary>Dosya adında kullanılamayan karakterler alt çizgiyle değiştirilir.</summary>
     private static string Guvenli(string metin) =>
         new(metin.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' ? c : '_').ToArray());
 }

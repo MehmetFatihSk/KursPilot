@@ -61,6 +61,7 @@ public class DersPlanlayici
     /// <summary>Planlamada dikkate alınan dolu zaman aralığı (mevcut veya yeni önerilen ders).</summary>
     private sealed record DoluSaat(int KursiyerId, int EgitmenId, int AracId, DateTime Baslangic, DateTime Bitis)
     {
+        /// <summary>İki zaman aralığı üst üste biniyorsa true döner.</summary>
         public bool Kesisiyor(DateTime baslangic, DateTime bitis) => Baslangic < bitis && baslangic < Bitis;
     }
 
@@ -153,6 +154,7 @@ public class DersPlanlayici
         return gereken - alinan;
     }
 
+    /// <summary>Kursiyer teorik sınavı geçtiyse true döner (öncelik sırası için).</summary>
     private static bool TeorikGecti(Kursiyer kursiyer) =>
         kursiyer.Sinavlar.OfType<TeorikSinav>().Any(s => s.BasariliMi());
 
@@ -251,6 +253,7 @@ public class DersPlanlayici
     private bool KursiyerBosMu(int kursiyerId, DateTime baslangic) =>
         !_doluSaatler.Any(d => d.KursiyerId == kursiyerId && d.Baslangic.Date == baslangic.Date);
 
+    /// <summary>Eğitmenin o saatte dersi yoksa ve günlük ders sınırı dolmadıysa eğitmen boştur.</summary>
     private bool EgitmenBosMu(int egitmenId, DateTime baslangic, DateTime bitis)
     {
         List<DoluSaat> egitmeninDersleri = _doluSaatler.Where(d => d.EgitmenId == egitmenId).ToList();
@@ -258,6 +261,7 @@ public class DersPlanlayici
                && !egitmeninDersleri.Any(d => d.Kesisiyor(baslangic, bitis));
     }
 
+    /// <summary>Araç o saatte başka bir derste kullanılmıyorsa boştur.</summary>
     private bool AracBosMu(int aracId, DateTime baslangic, DateTime bitis) =>
         !_doluSaatler.Any(d => d.AracId == aracId && d.Kesisiyor(baslangic, bitis));
 }

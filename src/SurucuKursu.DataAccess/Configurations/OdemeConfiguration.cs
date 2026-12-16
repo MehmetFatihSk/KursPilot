@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>Odemeler tablosunun ayarları (Fluent API).</summary>
 public class OdemeConfiguration : IEntityTypeConfiguration<Odeme>
 {
+    /// <summary>Tablo adı, tutar alanı ve kursiyerle ilişki burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<Odeme> builder)
     {
         builder.ToTable("Odemeler");

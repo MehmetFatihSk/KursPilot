@@ -3,8 +3,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess;
 
+/// <summary>Uygulamanın veritabanı bağlantısı; her DbSet bir tabloyu temsil eder.</summary>
 public class SurucuKursuDbContext : DbContext
 {
+    /// <summary>Bağlantı ayarları (SQLite dosya yolu) dışarıdan verilir.</summary>
     public SurucuKursuDbContext(DbContextOptions<SurucuKursuDbContext> options) : base(options)
     {
     }
@@ -19,6 +21,7 @@ public class SurucuKursuDbContext : DbContext
     public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
     public DbSet<DogrulamaKodu> DogrulamaKodlari => Set<DogrulamaKodu>();
 
+    /// <summary>Tablo ayarları Configurations klasöründeki sınıflardan okunarak uygulanır.</summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Configurations klasöründeki tüm IEntityTypeConfiguration sınıflarını uygular

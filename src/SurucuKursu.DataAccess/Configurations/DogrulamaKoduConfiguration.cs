@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>DogrulamaKodlari tablosunun ayarları (Fluent API).</summary>
 public class DogrulamaKoduConfiguration : IEntityTypeConfiguration<DogrulamaKodu>
 {
+    /// <summary>Tablo adı, kodun hash alanı, kodun amacı ve kullanıcıyla ilişki burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<DogrulamaKodu> builder)
     {
         builder.ToTable("DogrulamaKodlari");

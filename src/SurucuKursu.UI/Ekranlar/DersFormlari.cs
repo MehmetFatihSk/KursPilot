@@ -27,6 +27,7 @@ public class DersForm : DiyalogFormu
     private readonly List<Arac> _araclar;
     private readonly int? _mevcutAracId;
 
+    /// <summary>Ders planlama ve düzenleme penceresi: kursiyer, eğitmen, araç, süre, tarih ve saat.</summary>
     public DersForm(Oturum oturum, int? dersId, DateTime? baslangic = null)
         : base(dersId is null ? "Ders planla" : "Dersi düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Takvim)
     {
@@ -124,6 +125,7 @@ public class DersForm : DiyalogFormu
         AlaniGoster(_cakismaUyarisi, cakismalar.Count > 0);
     }
 
+    /// <summary>Tarih ve saat kutularından dersin başlangıç zamanını oluşturur.</summary>
     private DateTime SecilenZaman() =>
         _tarih.Value.Date.AddHours(_saat.Value.Hour).AddMinutes(_saat.Value.Minute);
 
@@ -148,6 +150,7 @@ public class DersForm : DiyalogFormu
                      (_arac.Items.Count == 0 ? "\nBu sınıfa uygun, kullanımda araç yok." : ""));
     }
 
+    /// <summary>Formdaki bilgiler derse aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);
@@ -176,6 +179,7 @@ public class DersDetayForm : DiyalogFormu
     private readonly Oturum _oturum;
     private readonly int _dersId;
 
+    /// <summary>Ders bilgileri gösterilir; düğmeler kullanıcının rolüne ve dersin durumuna göre eklenir.</summary>
     public DersDetayForm(Oturum oturum, int dersId) : base("Direksiyon dersi", "Kapat", sutunSayisi: 2, simge: Tema.Simgeler.Araba)
     {
         _oturum = oturum;
@@ -221,32 +225,38 @@ public class DersDetayForm : DiyalogFormu
     /// <summary>Bir işlem yapıldıysa true; takvim yeniden yüklenir.</summary>
     public bool Degisti { get; private set; }
 
+    /// <summary>Bu pencerede kaydedilecek bir alan yoktur; işlemler ek düğmelerle yapılır.</summary>
     protected override void Kaydet() { }
 
+    /// <summary>Ders getirilir; eğitmen ve kursiyer yalnızca kendi derslerinden birini açabilir.</summary>
     private static DireksiyonDersi DersiGetir(Servisler s, int id) =>
         (s.Oturum!.Rol is KullaniciRolu.Egitmen or KullaniciRolu.Kursiyer
             ? s.Ders.KendiDerslerim()
             : s.Ders.TarihAraligindakiler(DateTime.MinValue, DateTime.MaxValue))
         .FirstOrDefault(d => d.Id == id) ?? throw new IsKuraliException("Ders bulunamadı.");
 
+    /// <summary>Bir işlem yapıldığını bildirerek pencereyi kapatır (takvim yenilensin diye).</summary>
     private void Bitir()
     {
         Degisti = true;
         DialogResult = DialogResult.OK;
     }
 
+    /// <summary>Dersi tamamlama ve değerlendirme penceresini açar.</summary>
     private void Degerlendir()
     {
         using var form = new DersDegerlendirmeForm(_oturum, _dersId);
         if (form.ShowDialog(this) == DialogResult.OK) Bitir();
     }
 
+    /// <summary>Ders düzenleme penceresini açar.</summary>
     private void Duzenle()
     {
         using var form = new DersForm(_oturum, _dersId);
         if (form.ShowDialog(this) == DialogResult.OK) Bitir();
     }
 
+    /// <summary>Onay alınırsa ders iptal edilir.</summary>
     private void IptalEt()
     {
         if (!Mesaj.Onay("Bu ders iptal edilsin mi?")) return;
@@ -254,6 +264,7 @@ public class DersDetayForm : DiyalogFormu
         Bitir();
     }
 
+    /// <summary>Onay alınırsa ders "Gelmedi" olarak işaretlenir.</summary>
     private void Gelmedi()
     {
         if (!Mesaj.Onay("Kursiyer bu derse gelmedi olarak işaretlensin mi?")) return;
@@ -270,6 +281,7 @@ public class DersDegerlendirmeForm : DiyalogFormu
     private readonly YildizPuani _puan;
     private readonly TextBox _not;
 
+    /// <summary>Eğitmenin dersi tamamlayıp 1-5 arası puan ve not verdiği pencere.</summary>
     public DersDegerlendirmeForm(Oturum oturum, int dersId) : base("Dersi değerlendir", "Tamamla", simge: Tema.Simgeler.Yildiz)
     {
         _oturum = oturum;
@@ -286,6 +298,7 @@ public class DersDegerlendirmeForm : DiyalogFormu
         }, yukseklik: 110);
     }
 
+    /// <summary>Puan seçilmişse ders tamamlanır, puan ve not kaydedilir.</summary>
     protected override void Kaydet()
     {
         if (_puan.Puan == 0)

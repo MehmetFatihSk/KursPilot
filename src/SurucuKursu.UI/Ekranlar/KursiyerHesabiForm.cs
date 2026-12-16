@@ -17,6 +17,7 @@ public class KursiyerHesabiForm : DiyalogFormu
     private readonly Kullanici? _hesap;
     private readonly TextBox _email;
 
+    /// <summary>Kursiyerin giriş hesabı penceresi: hesap yoksa açılır, varsa durumu gösterilir.</summary>
     public KursiyerHesabiForm(Oturum oturum, int kursiyerId)
         : base("Giriş hesabı", "Kod Gönder", sutunSayisi: 2, simge: Tema.Simgeler.Anahtar)
     {
@@ -53,6 +54,7 @@ public class KursiyerHesabiForm : DiyalogFormu
     /// <summary>Kod gönderildiyse sonucu (arayüz bilgi mesajı gösterir).</summary>
     public KodGonderimSonucu? Sonuc { get; private set; }
 
+    /// <summary>Hesap yoksa açılır, varsa yeni kod gönderilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);
@@ -61,6 +63,7 @@ public class KursiyerHesabiForm : DiyalogFormu
             : servisler.Kullanici.KodGonder(_hesap.Id, _email.Text);
     }
 
+    /// <summary>Onay alınırsa kursiyerin hesabı aktif veya pasif yapılır.</summary>
     private void AktiflikDegistir()
     {
         bool yeni = !_hesap!.Aktif;

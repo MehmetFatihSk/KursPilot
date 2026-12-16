@@ -21,6 +21,7 @@ public class SinavServisi : ServisBase<Sinav>
     private readonly IRepository<Kursiyer> _kursiyerRepo;
     private readonly IRepository<Arac> _aracRepo;
 
+    /// <summary>Sınav işlemleri için gereken tablolar dışarıdan verilir.</summary>
     public SinavServisi(IRepository<Sinav> repo, IRepository<Kursiyer> kursiyerRepo, IRepository<Arac> aracRepo,
                         Oturum? oturum)
         : base(repo, oturum)
@@ -33,6 +34,7 @@ public class SinavServisi : ServisBase<Sinav>
     protected override Yetki OkumaYetkisi => Yetki.SinavGoruntule;
     protected override Yetki YazmaYetkisi => Yetki.SinavGir;
 
+    /// <summary>Sınavlar kursiyer ve araç bilgileriyle birlikte, en yenisi üstte listelenir.</summary>
     protected override List<Sinav> TumKayitlar() =>
         Repo.Sorgula()
             .Include(s => s.Kursiyer)
@@ -81,6 +83,7 @@ public class SinavServisi : ServisBase<Sinav>
         }
     }
 
+    /// <summary>Yeni sınav kuralları: kursiyer aktif olmalı, sınav daha önce geçilmemiş ve hak dolmamış olmalı; deneme numarası otomatik verilir.</summary>
     protected override void EklemeOncesiKontrol(Sinav sinav)
     {
         OrtakKontrol(sinav);
@@ -106,6 +109,7 @@ public class SinavServisi : ServisBase<Sinav>
         }
     }
 
+    /// <summary>Sınav tarihi bugünden ileri olamaz.</summary>
     protected override void OrtakKontrol(Sinav sinav)
     {
         if (sinav.Tarih.Date > DateTime.Today)
@@ -127,6 +131,7 @@ public class SinavServisi : ServisBase<Sinav>
         Kaydet();
     }
 
+    /// <summary>Direksiyon sınavı için teorik sınavı geçmek, eğitim saatini tamamlamak ve borcu bitirmek gerekir.</summary>
     private void DireksiyonSinaviKosullari(Kursiyer kursiyer)
     {
         if (!kursiyer.Sinavlar.OfType<TeorikSinav>().Any(t => t.BasariliMi()))
@@ -142,6 +147,7 @@ public class SinavServisi : ServisBase<Sinav>
                 $"Kurs ücreti ödenmeden direksiyon sınavına girilemez. Kalan borç: {kursiyer.KalanBorc:N2} TL.");
     }
 
+    /// <summary>Direksiyon sınavı aracı seçilmiş ve kursiyerin ehliyet sınıfına uygun olmalıdır.</summary>
     private void AracKontrolu(Kursiyer kursiyer, DireksiyonSinavi sinav)
     {
         Arac arac = _aracRepo.GetirId(sinav.AracId)
@@ -151,6 +157,7 @@ public class SinavServisi : ServisBase<Sinav>
             throw new IsKuraliException("Sınav aracı, kursiyerin ehliyet sınıfına uygun değil.");
     }
 
+    /// <summary>Kursiyer; ehliyet sınıfı, sınavları, dersleri ve ödemeleriyle birlikte yüklenir.</summary>
     private Kursiyer KursiyeriYukle(int kursiyerId) =>
         _kursiyerRepo.Sorgula()
             .Include(k => k.EhliyetSinifi)

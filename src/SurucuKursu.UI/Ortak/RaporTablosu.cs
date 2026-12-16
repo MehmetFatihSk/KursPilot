@@ -14,6 +14,7 @@ public sealed class RaporTablosu
 {
     private readonly List<string[]> _satirlar = new();
 
+    /// <summary>Rapor başlığı, açıklaması ve sütunlarıyla oluşturulur; satırlar sonra eklenir.</summary>
     public RaporTablosu(string baslik, string aciklama, params RaporSutunu[] sutunlar)
     {
         Baslik = baslik;
@@ -29,6 +30,7 @@ public sealed class RaporTablosu
     /// <summary>Tablonun altında gösterilen toplam bilgisi (ör. "12 ödeme, toplam 34.000,00 ₺").</summary>
     public string Ozet { get; set; } = "";
 
+    /// <summary>Rapora bir satır ekler; hücre sayısı sütun sayısıyla aynı olmalıdır.</summary>
     public void SatirEkle(params string[] hucreler)
     {
         if (hucreler.Length != Sutunlar.Count)
@@ -76,6 +78,7 @@ public class RaporYazdirici : PrintDocument
     private int _siradakiSatir;
     private int _sayfa;
 
+    /// <summary>Yazdırılacak rapor verilir; geniş raporlar yatay sayfaya basılır.</summary>
     public RaporYazdirici(RaporTablosu rapor)
     {
         _rapor = rapor;
@@ -91,6 +94,7 @@ public class RaporYazdirici : PrintDocument
         onizleme.ShowDialog(sahip);
     }
 
+    /// <summary>Yazdırma başlarken sayfa ve satır sayaçları sıfırlanır.</summary>
     protected override void OnBeginPrint(PrintEventArgs e)
     {
         base.OnBeginPrint(e);
@@ -99,6 +103,7 @@ public class RaporYazdirici : PrintDocument
         _genislikler = null;
     }
 
+    /// <summary>Bir sayfa basılır: ilk sayfada başlık, her sayfada sütun başlıkları ve sığdığı kadar satır; son sayfada özet.</summary>
     protected override void OnPrintPage(PrintPageEventArgs e)
     {
         base.OnPrintPage(e);
@@ -125,6 +130,7 @@ public class RaporYazdirici : PrintDocument
         e.HasMorePages = !bitti;
     }
 
+    /// <summary>Raporun başlığı ve açıklaması yazılır.</summary>
     private float BaslikYaz(Graphics g, Rectangle alan, float y)
     {
         g.DrawString(_rapor.Baslik, BaslikYazisi, Brushes.Black, alan.Left, y);
@@ -133,6 +139,7 @@ public class RaporYazdirici : PrintDocument
         return y + GovdeYazisi.GetHeight(g) + 16;
     }
 
+    /// <summary>Tablonun bir satırı çizilir; başlık satırı gri zeminli ve kalındır.</summary>
     private float SatirCiz(Graphics g, float x, float y, float yukseklik, string[] hucreler, bool baslikSatiri)
     {
         float[] genislikler = _genislikler!;
@@ -158,6 +165,7 @@ public class RaporYazdirici : PrintDocument
         return y + yukseklik;
     }
 
+    /// <summary>Sayfanın altına uygulama adı, basım tarihi ve sayfa numarası yazılır.</summary>
     private void AltBilgiYaz(Graphics g, Rectangle alan)
     {
         float y = alan.Bottom + 12;

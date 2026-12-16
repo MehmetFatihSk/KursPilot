@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>EhliyetSiniflari tablosunun ayarları (Fluent API).</summary>
 public class EhliyetSinifiConfiguration : IEntityTypeConfiguration<EhliyetSinifi>
 {
+    /// <summary>Tablo adı, sınıf kodunun benzersizliği ve ücret alanı burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<EhliyetSinifi> builder)
     {
         builder.ToTable("EhliyetSiniflari");

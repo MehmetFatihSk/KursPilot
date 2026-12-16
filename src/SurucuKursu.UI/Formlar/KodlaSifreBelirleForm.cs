@@ -16,6 +16,7 @@ public class KodlaSifreBelirleForm : DiyalogFormu
     private readonly TextBox _sifre;
     private readonly TextBox _sifreTekrar;
 
+    /// <summary>Kullanıcı adı, e-postaya gelen kod ve yeni şifrenin girildiği pencere.</summary>
     public KodlaSifreBelirleForm(string? kullaniciAdi = null) : base("Şifre belirle", "Şifreyi Kaydet", markali: true)
     {
         Text = "KursPilot – Doğrulama Kodu";
@@ -30,6 +31,7 @@ public class KodlaSifreBelirleForm : DiyalogFormu
 
     public string KullaniciAdi => _kullaniciAdi.Text.Trim();
 
+    /// <summary>İki şifre aynıysa kod kontrol edilir ve yeni şifre kaydedilir.</summary>
     protected override void Kaydet()
     {
         if (_sifre.Text != _sifreTekrar.Text)
@@ -39,6 +41,7 @@ public class KodlaSifreBelirleForm : DiyalogFormu
         servisler.Kullanici.KodlaSifreBelirle(_kullaniciAdi.Text, _kod.Text, _sifre.Text);
     }
 
+    /// <summary>Kullanıcı adı doluysa imleç kod kutusuna, boşsa kullanıcı adı kutusuna konur.</summary>
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);

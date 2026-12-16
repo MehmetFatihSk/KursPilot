@@ -6,6 +6,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Eğitmen listesindeki bir satır: tabloda gösterilecek alanlar.</summary>
 public sealed class EgitmenSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -36,6 +37,7 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
     private readonly bool _yonetebilir;
     private readonly CheckBox _pasifler;
 
+    /// <summary>Eğitmen listesi kurulur; ekleme, silme ve aktiflik düğmeleri yalnızca yetkili rollere gösterilir.</summary>
     public EgitmenlerSayfasi(Oturum oturum) : base(oturum)
     {
         _yonetebilir = oturum.YetkisiVar(Yetki.TanimYonet);
@@ -51,6 +53,7 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
 
     protected override string KayitAdi => "eğitmen";
 
+    /// <summary>Eğitmenler arama metnine göre süzülür; pasif eğitmenler yalnızca istenirse gösterilir.</summary>
     protected override List<EgitmenSatiri> SatirlariGetir(Servisler servisler, string arama) =>
         servisler.Egitmen.Listele()
             .Where(e => _pasifler.Checked || e.Aktif)
@@ -58,8 +61,10 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
             .Select(EgitmenSatiri.Olustur)
             .ToList();
 
+    /// <summary>İki satırın aynı eğitmene ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(EgitmenSatiri a, EgitmenSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(EgitmenSatiri.IseBaslama)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
@@ -69,9 +74,11 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
                 satir.DefaultCellStyle.ForeColor = Tema.SolukYazi;
     }
 
+    /// <summary>Durum sütununun rozet rengi: aktif yeşil, pasif gri.</summary>
     protected override Color? RozetRengi(string sutunAdi, EgitmenSatiri satir) =>
         sutunAdi == nameof(EgitmenSatiri.Durum) ? (satir.AktifMi ? Tema.Basari : Tema.Gri) : null;
 
+    /// <summary>Satıra çift tıklanınca eğitmen penceresi açılır; yetkisi olmayan yalnızca görüntüler.</summary>
     protected override void SatirAc(EgitmenSatiri satir)
     {
         using var form = new EgitmenForm(Oturum, satir.Id, saltOkunur: !_yonetebilir);
@@ -79,6 +86,7 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
             Yenile();
     }
 
+    /// <summary>Yeni eğitmen penceresini açar.</summary>
     private void Yeni()
     {
         using var form = new EgitmenForm(Oturum, null, saltOkunur: false);
@@ -86,6 +94,7 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
             Yenile(s => s.Id == form.KaydedilenId);
     }
 
+    /// <summary>Onay alınırsa seçili eğitmen aktif veya pasif yapılır.</summary>
     private void AktiflikDegistir()
     {
         EgitmenSatiri satir = Secili!;
@@ -103,6 +112,7 @@ public class EgitmenlerSayfasi : ListeSayfasi<EgitmenSatiri>
         Yenile();
     }
 
+    /// <summary>Onay alınırsa eğitmen silinir; dersi varsa iş katmanı izin vermez.</summary>
     private void Sil(EgitmenSatiri satir)
     {
         if (!Mesaj.Onay($"{satir.AdSoyad} kalıcı olarak silinsin mi?"))
@@ -126,6 +136,7 @@ public class EgitmenForm : DiyalogFormu
     private readonly DateTimePicker _iseBaslama;
     private readonly CheckBox _aktif;
 
+    /// <summary>Eğitmen ekleme, düzenleme veya görüntüleme penceresi.</summary>
     public EgitmenForm(Oturum oturum, int? id, bool saltOkunur)
         : base(id is null ? "Yeni eğitmen" : saltOkunur ? "Eğitmen bilgileri" : "Eğitmeni düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Kisi)
     {
@@ -158,6 +169,7 @@ public class EgitmenForm : DiyalogFormu
 
     public int KaydedilenId { get; private set; }
 
+    /// <summary>Formdaki bilgiler eğitmene aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);

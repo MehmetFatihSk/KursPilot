@@ -14,6 +14,7 @@ public class KursiyerDegerlendirici : AsistanBase
 {
     private readonly Oturum _oturum;
 
+    /// <summary>Değerlendirme, yapay zekâ servisi ve giriş yapan kullanıcının oturumu ile yapılır.</summary>
     public KursiyerDegerlendirici(IAiServisi ai, Oturum oturum) : base(ai)
     {
         _oturum = oturum;

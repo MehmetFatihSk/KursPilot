@@ -13,6 +13,7 @@ namespace SurucuKursu.DataAccess.Seed;
 /// </summary>
 public static class OrnekVeri
 {
+    /// <summary>Veritabanı boşsa örnek kayıtları yükler; dolu bir veritabanına dokunulmaz.</summary>
     public static void BosIseYukle(SurucuKursuDbContext db)
     {
         if (db.EhliyetSiniflari.Any())

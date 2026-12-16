@@ -16,6 +16,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
     /// <summary>Giriş yapmış kullanıcı. Giriş öncesi işlemlerde (ör. GirisYap) null'dır.</summary>
     protected readonly Oturum? Oturum;
 
+    /// <summary>Her servis kendi tablosunun repository'si ve giriş yapan kullanıcının oturumu ile çalışır.</summary>
     protected ServisBase(IRepository<T> repo, Oturum? oturum)
     {
         Repo = repo;
@@ -33,24 +34,28 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
 
     // --- Arayüzün kullandığı işlemler (yetki kontrollü) ---
 
+    /// <summary>Okuma yetkisi kontrol edilir, ardından kayıtlar listelenir.</summary>
     public List<T> Listele()
     {
         YetkiGerekli(OkumaYetkisi);
         return TumKayitlar();
     }
 
+    /// <summary>Okuma yetkisi kontrol edilir, ardından tek kayıt getirilir.</summary>
     public T Getir(int id)
     {
         YetkiGerekli(OkumaYetkisi);
         return KayitGetir(id);
     }
 
+    /// <summary>Yazma yetkisi kontrol edilir, ardından kayıt kurallardan geçirilerek eklenir.</summary>
     public void Ekle(T varlik)
     {
         YetkiGerekli(YazmaYetkisi);
         EkleIslemi(varlik);
     }
 
+    /// <summary>Yazma yetkisi kontrol edilir, ardından kayıt kurallardan geçirilerek güncellenir.</summary>
     public void Guncelle(T varlik)
     {
         YetkiGerekli(YazmaYetkisi);
@@ -66,6 +71,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
             Guncelle(varlik);
     }
 
+    /// <summary>Yazma yetkisi kontrol edilir, silmeye engel bir durum yoksa kayıt silinir.</summary>
     public void Sil(int id)
     {
         YetkiGerekli(YazmaYetkisi);
@@ -89,6 +95,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
     protected T KayitGetir(int id) =>
         Repo.GetirId(id) ?? throw new IsKuraliException($"{VarlikAdi} bulunamadı (Id: {id}).");
 
+    /// <summary>Ekleme akışı (Template Method): kontrol, kayıt, kayıt sonrası ve ekleme sonrası adımları sırayla çalışır.</summary>
     protected void EkleIslemi(T varlik)
     {
         EklemeOncesiKontrol(varlik);
@@ -98,6 +105,7 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
         EklemeSonrasi(varlik);
     }
 
+    /// <summary>Güncelleme akışı: kontrol, kayıt ve kayıt sonrası adımları sırayla çalışır.</summary>
     protected void GuncelleIslemi(T varlik)
     {
         GuncellemeOncesiKontrol(varlik);
@@ -114,12 +122,16 @@ public abstract class ServisBase<T> : IServis<T> where T : BaseEntity
     /// <summary>Hem eklemede hem güncellemede geçerli kurallar.</summary>
     protected virtual void OrtakKontrol(T varlik) { }
 
+    /// <summary>Eklemeden önce yapılan kontrol; varsayılan olarak ortak kurallar uygulanır.</summary>
     protected virtual void EklemeOncesiKontrol(T varlik) => OrtakKontrol(varlik);
 
+    /// <summary>Güncellemeden önce yapılan kontrol; varsayılan olarak ortak kurallar uygulanır.</summary>
     protected virtual void GuncellemeOncesiKontrol(T varlik) => OrtakKontrol(varlik);
 
+    /// <summary>Silmeden önce yapılan kontrol (ör. geçmiş kaydı olan veri silinmez); varsayılan olarak boştur.</summary>
     protected virtual void SilmeOncesiKontrol(T varlik) { }
 
+    /// <summary>Ekleme veya güncelleme kaydedildikten sonra çalışan adım; varsayılan olarak boştur.</summary>
     protected virtual void KayitSonrasi(T varlik) { }
 
     /// <summary>Yalnızca yeni kayıt eklendikten sonra (ör. ödeme sonrası teşekkür e-postası).</summary>

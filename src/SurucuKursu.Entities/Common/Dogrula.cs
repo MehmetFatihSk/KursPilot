@@ -7,6 +7,7 @@ namespace SurucuKursu.Entities.Common;
 /// </summary>
 internal static class Dogrula
 {
+    /// <summary>Boş bırakılamayan metni kontrol eder: boşluklar atılır, uzunluk sınırı aşılamaz.</summary>
     public static string ZorunluMetin(string? deger, string alanAdi, int maxUzunluk)
     {
         if (string.IsNullOrWhiteSpace(deger))
@@ -19,6 +20,7 @@ internal static class Dogrula
         return deger;
     }
 
+    /// <summary>Boş bırakılabilen metni kontrol eder; boşsa null olarak saklanır.</summary>
     public static string? OpsiyonelMetin(string? deger, string alanAdi, int maxUzunluk)
     {
         if (string.IsNullOrWhiteSpace(deger))
@@ -51,6 +53,7 @@ internal static class Dogrula
         return deger;
     }
 
+    /// <summary>Telefondan rakam dışı karakterler atılır; numara 05 ile başlayan 11 haneli biçimde saklanır.</summary>
     public static string Telefon(string? deger)
     {
         const string alan = "Telefon";
@@ -66,6 +69,7 @@ internal static class Dogrula
         return rakamlar;
     }
 
+    /// <summary>E-posta adresinin biçimini kontrol eder; boş bırakılabilir.</summary>
     public static string? Email(string? deger)
     {
         if (string.IsNullOrWhiteSpace(deger))
@@ -79,6 +83,7 @@ internal static class Dogrula
         return deger;
     }
 
+    /// <summary>Tutarın sıfırdan büyük olduğunu kontrol eder.</summary>
     public static decimal PozitifTutar(decimal deger, string alanAdi)
     {
         if (deger <= 0)
@@ -87,6 +92,7 @@ internal static class Dogrula
         return deger;
     }
 
+    /// <summary>Sayının verilen alt ve üst sınır arasında olduğunu kontrol eder.</summary>
     public static int Aralik(int deger, int min, int max, string alanAdi)
     {
         if (deger < min || deger > max)

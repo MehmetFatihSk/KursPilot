@@ -14,6 +14,7 @@ public class MesajKutusu : DiyalogFormu
     /// <summary>Bu uzunluğu aşan mesajlar iki sütun genişliğindeki pencerede gösterilir.</summary>
     private const int GenisPencereSiniri = 150;
 
+    /// <summary>Mesajın ilk satırı kalın özet, kalanı ayrıntı olarak yazılır; düğmeler türe göre belirlenir.</summary>
     public MesajKutusu(string metin, MesajTuru tur)
         : base(Baslik(tur), tur == MesajTuru.Onay ? "Evet" : "Tamam",
                sutunSayisi: metin.Length > GenisPencereSiniri ? 2 : 1,
@@ -47,6 +48,7 @@ public class MesajKutusu : DiyalogFormu
     {
     }
 
+    /// <summary>Mesaj metni verilen yazı tipiyle pencereye eklenir.</summary>
     private void MetinEkle(string metin, Font yazi)
     {
         Label etiket = AciklamaEkle(metin);
@@ -57,6 +59,7 @@ public class MesajKutusu : DiyalogFormu
         etiket.Margin = new Padding(0, 0, 0, 10);
     }
 
+    /// <summary>Mesaj türüne göre pencere başlığı.</summary>
     private static string Baslik(MesajTuru tur) => tur switch
     {
         MesajTuru.Uyari => "Uyarı",
@@ -65,6 +68,7 @@ public class MesajKutusu : DiyalogFormu
         _ => "Bilgi"
     };
 
+    /// <summary>Mesaj türüne göre simge.</summary>
     private static string Simge(MesajTuru tur) => tur switch
     {
         MesajTuru.Uyari => Tema.Simgeler.Uyari,
@@ -73,6 +77,7 @@ public class MesajKutusu : DiyalogFormu
         _ => Tema.Simgeler.Bilgi
     };
 
+    /// <summary>Mesaj türüne göre simgenin rengi.</summary>
     private static Color Renk(MesajTuru tur) => tur switch
     {
         MesajTuru.Uyari => Tema.Uyari,

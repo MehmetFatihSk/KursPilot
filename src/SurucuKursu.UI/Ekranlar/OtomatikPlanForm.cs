@@ -19,6 +19,7 @@ public class OtomatikPlanForm : DiyalogFormu
     private readonly Oturum _oturum;
     private readonly DataGridView _liste;
 
+    /// <summary>Önerilen dersler işaretli olarak listelenir; yerleştirilemeyen kursiyerler üstte yazılır.</summary>
     public OtomatikPlanForm(Oturum oturum, PlanlamaSonucu plan, string haftaMetni)
         : base("Haftayı otomatik planla", "Seçilenleri Kaydet", sutunSayisi: 3, simge: Tema.Simgeler.Takvim)
     {
@@ -36,6 +37,7 @@ public class OtomatikPlanForm : DiyalogFormu
     /// <summary>Kaydetme sonucu (kaç ders kaydedildi, hangileri atlandı); form OK ile kapanınca dolu olur.</summary>
     public OneriKayitSonucu? Sonuc { get; private set; }
 
+    /// <summary>Yalnızca işaretli öneriler ders olarak kaydedilir.</summary>
     protected override void Kaydet()
     {
         List<DersOnerisi> secilenler = _liste.Rows.Cast<DataGridViewRow>()

@@ -8,6 +8,7 @@ public sealed class YapilandirilmamisAiServisi : IAiServisi
 {
     public string SaglayiciAdi => "Yapılandırılmamış";
 
+    /// <summary>Yanıt üretilmez; API anahtarının tanımlanması gerektiğini anlatan hata fırlatılır.</summary>
     public Task<string> YanitUretAsync(string sistemTalimati, IReadOnlyList<SohbetMesaji> mesajlar,
                                        CancellationToken iptal = default) =>
         throw new YapayZekaException(

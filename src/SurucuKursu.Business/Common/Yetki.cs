@@ -67,6 +67,7 @@ public static class YetkiMatrisi
         }
     };
 
+    /// <summary>Rolün yetki listesinde verilen yetkinin bulunup bulunmadığını kontrol eder.</summary>
     public static bool YetkisiVar(KullaniciRolu rol, Yetki yetki) =>
         RolYetkileri.TryGetValue(rol, out var yetkiler) && yetkiler.Contains(yetki);
 }

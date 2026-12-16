@@ -7,6 +7,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Ödeme listesindeki bir satır (Ödemeler ve Ödemelerim ekranlarında ortak).</summary>
 public sealed class OdemeSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -62,6 +63,7 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
     private readonly ComboBox _donem;
     private readonly bool _alabilir;
 
+    /// <summary>Ödeme listesi kurulur: dönem seçimi, ödeme alma ve silme düğmeleri.</summary>
     public OdemelerSayfasi(Oturum oturum) : base(oturum)
     {
         _alabilir = oturum.YetkisiVar(Yetki.OdemeAl);
@@ -82,6 +84,7 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
 
     protected override string KayitAdi => "ödeme";
 
+    /// <summary>Ödemeler seçilen döneme ve arama metnine göre süzülerek listelenir.</summary>
     protected override List<OdemeSatiri> SatirlariGetir(Servisler servisler, string arama)
     {
         DateTime bugun = DateTime.Today;
@@ -101,11 +104,14 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
             .ToList();
     }
 
+    /// <summary>Listenin altında ödeme sayısı ve toplam tutar yazılır.</summary>
     protected override string SayacMetni(List<OdemeSatiri> satirlar) =>
         $"{satirlar.Count} ödeme   ·   Toplam: {Metinler.Para(satirlar.Sum(s => s.TutarDegeri))}";
 
+    /// <summary>İki satırın aynı ödemeye ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(OdemeSatiri a, OdemeSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         OdemeSatiri.SutunlariBicimle(tablo);
@@ -114,8 +120,10 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
         tablo.Columns[nameof(OdemeSatiri.Aciklama)]!.FillWeight = 150;
     }
 
+    /// <summary>Ödeme tipi sütununun rozet rengi belirlenir.</summary>
     protected override Color? RozetRengi(string sutunAdi, OdemeSatiri satir) => OdemeSatiri.RozetRengi(sutunAdi, satir);
 
+    /// <summary>Yetkili kullanıcı satıra çift tıklayınca ödeme düzenleme penceresi açılır.</summary>
     protected override void SatirAc(OdemeSatiri satir)
     {
         if (!_alabilir) return;
@@ -124,6 +132,7 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
             Yenile();
     }
 
+    /// <summary>Ödeme alma penceresini açar; kaydedilince e-posta bilgisi gösterilir.</summary>
     private void Yeni()
     {
         using var form = new OdemeForm(Oturum, null);
@@ -133,6 +142,7 @@ public class OdemelerSayfasi : ListeSayfasi<OdemeSatiri>
         Mesaj.Bilgi("Ödeme kaydedildi." + (form.Bilgilendirme is null ? "" : "\n\n" + form.Bilgilendirme));
     }
 
+    /// <summary>Onay alınırsa seçili ödeme silinir.</summary>
     private void Sil()
     {
         OdemeSatiri satir = Secili!;
@@ -163,6 +173,7 @@ public class OdemeForm : DiyalogFormu
     /// <summary>Kursiyer Id'sine göre kurs ücreti ve ödenen tutar (düzenlenen ödeme hariç).</summary>
     private readonly Dictionary<int, (decimal Ucret, decimal Odenen)> _borclar = new();
 
+    /// <summary>Ödeme alma ve düzenleme penceresi: kursiyer, tutar, tarih, ödeme tipi ve açıklama.</summary>
     public OdemeForm(Oturum oturum, int? odemeId, int? kursiyerId = null)
         : base(odemeId is null ? "Ödeme al" : "Ödemeyi düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Para)
     {
@@ -219,9 +230,11 @@ public class OdemeForm : DiyalogFormu
     /// <summary>Yeni ödemeden sonra kursiyere giden bilgilendirme e-postasının durumu.</summary>
     public string? Bilgilendirme { get; private set; }
 
+    /// <summary>Seçili kursiyerin kalan borcunu verir.</summary>
     private decimal Kalan() =>
         _kursiyer.SelectedItem is Metinler.Secenek<int> s && _borclar.TryGetValue(s.Deger, out var b) ? b.Ucret - b.Odenen : 0;
 
+    /// <summary>Seçili kursiyerin kurs ücreti, ödediği ve kalan borcu pencerenin üstünde gösterilir.</summary>
     private void BorcBilgisiniGoster()
     {
         if (_kursiyer.SelectedItem is not Metinler.Secenek<int> s)
@@ -234,6 +247,7 @@ public class OdemeForm : DiyalogFormu
                      $"Kalan: {Metinler.Para(Math.Max(0, ucret - odenen))}");
     }
 
+    /// <summary>Formdaki bilgiler ödemeye aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);

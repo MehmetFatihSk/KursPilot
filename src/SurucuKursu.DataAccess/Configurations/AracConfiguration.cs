@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>Araclar tablosunun ayarları (Fluent API).</summary>
 public class AracConfiguration : IEntityTypeConfiguration<Arac>
 {
+    /// <summary>Tablo adı, alan uzunlukları, ilişkiler ve indeksler burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<Arac> builder)
     {
         builder.ToTable("Araclar");

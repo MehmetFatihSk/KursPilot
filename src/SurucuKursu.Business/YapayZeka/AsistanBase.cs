@@ -8,6 +8,7 @@ public abstract class AsistanBase
 {
     protected readonly IAiServisi Ai;
 
+    /// <summary>Asistan, hangi yapay zekâ sağlayıcısının kullanılacağını dışarıdan alır.</summary>
     protected AsistanBase(IAiServisi ai)
     {
         Ai = ai;

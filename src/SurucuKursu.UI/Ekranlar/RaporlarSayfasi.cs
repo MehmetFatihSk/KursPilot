@@ -15,6 +15,7 @@ public class RaporlarSayfasi : UserControl
     /// <summary>Bir rapor türü: adı, tarih aralığı kullanıp kullanmadığı ve tabloyu oluşturan metot.</summary>
     private sealed record RaporTanimi(string Ad, bool TarihAraligiVar, Func<Servisler, DateTime, DateTime, RaporTablosu> Olustur)
     {
+        /// <summary>Rapor seçim listesinde raporun adı görünür.</summary>
         public override string ToString() => Ad;
     }
 
@@ -37,6 +38,7 @@ public class RaporlarSayfasi : UserControl
     private readonly DataGridView _tablo;
     private RaporTablosu? _gosterilen;
 
+    /// <summary>Raporlar sayfası kurulur: üstte rapor ve tarih seçimi, altta rapor tablosu.</summary>
     public RaporlarSayfasi(Oturum oturum)
     {
         _oturum = oturum;
@@ -102,9 +104,11 @@ public class RaporlarSayfasi : UserControl
         return kart;
     }
 
+    /// <summary>Seçim kutularının yanındaki küçük başlık.</summary>
     private static Label Etiket(string metin) =>
         new() { Text = metin, AutoSize = true, ForeColor = Tema.SolukYazi, Font = Tema.KucukKalin, Margin = new Padding(0, 10, 8, 0), BackColor = Tema.Kart };
 
+    /// <summary>Gün.ay.yıl biçiminde tarih seçici oluşturur.</summary>
     private static DateTimePicker TarihSecici(DateTime deger) =>
         new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy", Value = deger };
 
@@ -123,6 +127,7 @@ public class RaporlarSayfasi : UserControl
         RaporuGoster();
     }
 
+    /// <summary>Seçilen rapor iş katmanından hazırlanır ve tabloda gösterilir.</summary>
     private void RaporuGoster()
     {
         if (_rapor.SelectedItem is not RaporTanimi tanim)
@@ -140,6 +145,7 @@ public class RaporlarSayfasi : UserControl
         }
     }
 
+    /// <summary>Raporun başlığı, açıklaması, sütunları, satırları ve özeti ekrana yazılır.</summary>
     private void TabloyuDoldur(RaporTablosu rapor)
     {
         _gosterilen = rapor;
@@ -166,6 +172,7 @@ public class RaporlarSayfasi : UserControl
 
     // ---------- Dışa aktarma ve yazdırma ----------
 
+    /// <summary>Rapor, kullanıcının seçtiği yere CSV dosyası olarak kaydedilir.</summary>
     private void ExceleAktar()
     {
         if (_gosterilen is null)
@@ -190,6 +197,7 @@ public class RaporlarSayfasi : UserControl
         }
     }
 
+    /// <summary>Raporun baskı önizlemesini açar.</summary>
     private void Yazdir()
     {
         if (_gosterilen is not null)
@@ -198,9 +206,11 @@ public class RaporlarSayfasi : UserControl
 
     // ---------- Raporların içeriği ----------
 
+    /// <summary>Tarih aralığını "gg.aa.yyyy - gg.aa.yyyy arası" biçiminde yazar.</summary>
     private static string AralikMetni(DateTime baslangic, DateTime bitis) =>
         $"{baslangic:dd.MM.yyyy} - {bitis:dd.MM.yyyy} arası";
 
+    /// <summary>Ödeme dökümü raporu: tarih aralığındaki ödemeler ve ödeme tiplerine göre toplamlar.</summary>
     private static RaporTablosu OdemeDokumu(Servisler s, DateTime baslangic, DateTime bitis)
     {
         List<Odeme> odemeler = s.Istatistik.OdemeDokumu(baslangic, bitis);
@@ -219,6 +229,7 @@ public class RaporlarSayfasi : UserControl
         return rapor;
     }
 
+    /// <summary>Eğitmen ders yükü raporu: her eğitmenin ders sayıları, saati ve ortalama puanı.</summary>
     private static RaporTablosu EgitmenDersYuku(Servisler s, DateTime baslangic, DateTime bitis)
     {
         List<EgitmenRaporSatiri> satirlar = s.Istatistik.EgitmenDersYukleri(baslangic, bitis);
@@ -236,6 +247,7 @@ public class RaporlarSayfasi : UserControl
         return rapor;
     }
 
+    /// <summary>Borç durumu raporu: kursiyerlerin ücreti, ödediği ve kalan borcu, en borçlu üstte.</summary>
     private static RaporTablosu BorcDurumu(Servisler s)
     {
         List<Kursiyer> kursiyerler = s.Istatistik.BorcDurumu().OrderByDescending(k => k.KalanBorc).ToList();

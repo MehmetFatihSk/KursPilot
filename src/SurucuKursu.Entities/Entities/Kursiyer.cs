@@ -3,6 +3,7 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Entities.Entities;
 
+/// <summary>Kursa kayıtlı öğrenci; kişi bilgileri Kisi sınıfından gelir, dersleri, sınavları ve ödemeleri bu sınıfa bağlıdır.</summary>
 public class Kursiyer : Kisi
 {
     private DateTime _dogumTarihi;

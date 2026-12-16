@@ -1,5 +1,6 @@
 namespace SurucuKursu.Entities.Enums;
 
+/// <summary>Kursiyerin kurstaki aşaması.</summary>
 public enum KursiyerDurumu
 {
     Aktif = 1,
@@ -8,12 +9,14 @@ public enum KursiyerDurumu
     Ayrildi = 4
 }
 
+/// <summary>Aracın vites türü.</summary>
 public enum VitesTipi
 {
     Manuel = 1,
     Otomatik = 2
 }
 
+/// <summary>Direksiyon dersinin durumu.</summary>
 public enum DersDurumu
 {
     Planlandi = 1,
@@ -22,6 +25,7 @@ public enum DersDurumu
     Gelmedi = 4
 }
 
+/// <summary>Ödemenin alındığı yöntem.</summary>
 public enum OdemeTipi
 {
     Nakit = 1,
@@ -29,6 +33,7 @@ public enum OdemeTipi
     Havale = 3
 }
 
+/// <summary>Uygulamadaki roller; her rolün yetkileri YetkiMatrisi'nde tanımlıdır.</summary>
 public enum KullaniciRolu
 {
     Yonetici = 1,

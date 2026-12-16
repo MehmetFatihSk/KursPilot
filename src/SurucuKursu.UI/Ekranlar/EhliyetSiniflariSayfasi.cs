@@ -6,6 +6,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Ehliyet sınıfı listesindeki bir satır.</summary>
 public sealed class EhliyetSinifiSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -29,6 +30,7 @@ public class EhliyetSiniflariSayfasi : ListeSayfasi<EhliyetSinifiSatiri>
 {
     private readonly bool _yonetebilir;
 
+    /// <summary>Ehliyet sınıfı listesi kurulur; ekleme ve silme yalnızca yetkili rollere açılır.</summary>
     public EhliyetSiniflariSayfasi(Oturum oturum) : base(oturum)
     {
         _yonetebilir = oturum.YetkisiVar(Yetki.TanimYonet);
@@ -37,14 +39,17 @@ public class EhliyetSiniflariSayfasi : ListeSayfasi<EhliyetSinifiSatiri>
 
     protected override string KayitAdi => "ehliyet sınıfı";
 
+    /// <summary>Ehliyet sınıfları arama metnine göre süzülerek listelenir.</summary>
     protected override List<EhliyetSinifiSatiri> SatirlariGetir(Servisler servisler, string arama) =>
         servisler.EhliyetSinifi.Listele()
             .Where(s => arama == "" || Metinler.Icerir(s.Kod, arama) || Metinler.Icerir(s.Aciklama, arama))
             .Select(EhliyetSinifiSatiri.Olustur)
             .ToList();
 
+    /// <summary>İki satırın aynı sınıfa ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(EhliyetSinifiSatiri a, EhliyetSinifiSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(EhliyetSinifiSatiri.Kod)]!.FillWeight = 40;
@@ -52,6 +57,7 @@ public class EhliyetSiniflariSayfasi : ListeSayfasi<EhliyetSinifiSatiri>
         tablo.Columns[nameof(EhliyetSinifiSatiri.Ucret)]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
     }
 
+    /// <summary>Satıra çift tıklanınca sınıf penceresi açılır; yetkisi olmayan yalnızca görüntüler.</summary>
     protected override void SatirAc(EhliyetSinifiSatiri satir)
     {
         using var form = new EhliyetSinifiForm(Oturum, satir.Id, saltOkunur: !_yonetebilir);
@@ -59,6 +65,7 @@ public class EhliyetSiniflariSayfasi : ListeSayfasi<EhliyetSinifiSatiri>
             Yenile();
     }
 
+    /// <summary>Yeni ehliyet sınıfı penceresini açar.</summary>
     private void Yeni()
     {
         using var form = new EhliyetSinifiForm(Oturum, null, saltOkunur: false);
@@ -66,6 +73,7 @@ public class EhliyetSiniflariSayfasi : ListeSayfasi<EhliyetSinifiSatiri>
             Yenile(s => s.Id == form.KaydedilenId);
     }
 
+    /// <summary>Onay alınırsa sınıf silinir; kursiyeri veya aracı varsa iş katmanı izin vermez.</summary>
     private void Sil(EhliyetSinifiSatiri satir)
     {
         if (!Mesaj.Onay($"{satir.Kod} sınıfı silinsin mi?"))
@@ -86,6 +94,7 @@ public class EhliyetSinifiForm : DiyalogFormu
     private readonly NumericUpDown _saat;
     private readonly NumericUpDown _ucret;
 
+    /// <summary>Ehliyet sınıfı ekleme, düzenleme veya görüntüleme penceresi.</summary>
     public EhliyetSinifiForm(Oturum oturum, int? id, bool saltOkunur)
         : base(id is null ? "Yeni ehliyet sınıfı" : saltOkunur ? "Ehliyet sınıfı" : "Ehliyet sınıfını düzenle", "Kaydet", simge: Tema.Simgeler.Kitap)
     {
@@ -112,6 +121,7 @@ public class EhliyetSinifiForm : DiyalogFormu
 
     public int KaydedilenId { get; private set; }
 
+    /// <summary>Formdaki bilgiler sınıfa aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         using var servisler = new Servisler(_oturum);

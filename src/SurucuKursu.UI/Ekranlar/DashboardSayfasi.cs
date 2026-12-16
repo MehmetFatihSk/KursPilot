@@ -20,6 +20,7 @@ public class DashboardSayfasi : UserControl
     private readonly YatayCubukGrafigi _egitmenler = new();
     private readonly YatayCubukGrafigi _sinavlar = new() { UstSinir = 100 };
 
+    /// <summary>Dashboard kurulur: üstte dört özet kutucuğu, altında dört grafik kartı.</summary>
     public DashboardSayfasi(Oturum oturum)
     {
         _oturum = oturum;
@@ -56,6 +57,7 @@ public class DashboardSayfasi : UserControl
             VerileriYukle();
     }
 
+    /// <summary>İstatistikler iş katmanından okunur ve kutucuklarla grafiklere yazılır.</summary>
     private void VerileriYukle()
     {
         try
@@ -73,6 +75,7 @@ public class DashboardSayfasi : UserControl
 
     // ---------- İçerik ----------
 
+    /// <summary>Aktif kursiyer, bu ayki tahsilat, bekleyen alacak ve bu ayki ders kutucukları gösterilir.</summary>
     private void KutucuklariGoster(DashboardVerisi v)
     {
         _kutucuklar.Controls.Clear();
@@ -83,6 +86,7 @@ public class DashboardSayfasi : UserControl
                 $"{v.BuAyTamamlanan} tamamlandı, {v.BuAyDers - v.BuAyTamamlanan} planlı veya gelinmedi");
     }
 
+    /// <summary>Bir özet kutucuğunu sıradaki sütuna ekler.</summary>
     private void Kutucuk(string simge, Color renk, string deger, string baslik, string altMetin)
     {
         int sira = _kutucuklar.Controls.Count;
@@ -94,6 +98,7 @@ public class DashboardSayfasi : UserControl
         _kutucuklar.Controls.Add(kutucuk, sira, 0);
     }
 
+    /// <summary>Grafiklere veriler verilir: aylık tahsilat, kursiyer durumları, eğitmen ders yükü, sınav başarısı.</summary>
     private void GrafikleriDoldur(DashboardVerisi v)
     {
         _tahsilat.Degerler = v.SonAylarTahsilat
@@ -115,6 +120,7 @@ public class DashboardSayfasi : UserControl
         };
     }
 
+    /// <summary>Sınav başarı oranını grafikte gösterilecek değere çevirir.</summary>
     private static GrafikDegeri SinavDegeri(string ad, SinavBasarisi basari) =>
         new(ad, basari.Oran, basari.Toplam == 0 ? "Sınav yok" : $"%{basari.Oran:0}  ({basari.Gecen} / {basari.Toplam})");
 

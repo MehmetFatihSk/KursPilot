@@ -11,6 +11,7 @@ public class KartPanel : Panel
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color KenarRengi { get; set; } = Tema.Kenar;
 
+    /// <summary>Kartın varsayılan görünümü: beyaz zemin ve iç boşluk.</summary>
     public KartPanel()
     {
         BackColor = Tema.Kart;
@@ -19,6 +20,7 @@ public class KartPanel : Panel
         ResizeRedraw = true;
     }
 
+    /// <summary>Kart, ince kenarlıklı ve köşeleri yuvarlatılmış olarak çizilir.</summary>
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         // Kartın dışında kalan köşeler ebeveynin rengiyle boyanır
@@ -38,6 +40,7 @@ public class MenuDugmesi : Control
     private bool _uzerinde;
     private bool _secili;
 
+    /// <summary>Menü düğmesi simgesi ve metniyle oluşturulur.</summary>
     public MenuDugmesi(string simge, string metin)
     {
         Simge = simge;
@@ -60,9 +63,12 @@ public class MenuDugmesi : Control
         set { _secili = value; Invalidate(); }
     }
 
+    /// <summary>Fare düğmenin üzerine gelince düğme vurgulanır.</summary>
     protected override void OnMouseEnter(EventArgs e) { _uzerinde = true; Invalidate(); base.OnMouseEnter(e); }
+    /// <summary>Fare düğmeden çıkınca vurgu kaldırılır.</summary>
     protected override void OnMouseLeave(EventArgs e) { _uzerinde = false; Invalidate(); base.OnMouseLeave(e); }
 
+    /// <summary>Düğme çizilir: seçiliyse mavi, üzerindeyse koyu zemin; solda simge, yanında metin.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
@@ -92,6 +98,7 @@ public class SimgeKutusu : Control
 {
     private readonly Color _renk;
 
+    /// <summary>Simge kutusu verilen boyut ve renkle oluşturulur.</summary>
     public SimgeKutusu(string simge, int boyut = 44, Color? renk = null)
     {
         _renk = renk ?? Tema.Birincil;
@@ -102,6 +109,7 @@ public class SimgeKutusu : Control
         DoubleBuffered = true;
     }
 
+    /// <summary>Yuvarlak köşeli renkli kare ve ortasında beyaz simge çizilir.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -117,6 +125,7 @@ public class SimgeKutusu : Control
 /// <summary>Ad soyadın baş harflerini gösteren renkli daire (profil resmi yerine).</summary>
 public class AvatarDaire : Control
 {
+    /// <summary>Avatar, kişinin adının baş harfleriyle oluşturulur.</summary>
     public AvatarDaire(string adSoyad, int boyut = 40)
     {
         Text = Tema.BasHarfler(adSoyad);
@@ -126,6 +135,7 @@ public class AvatarDaire : Control
         DoubleBuffered = true;
     }
 
+    /// <summary>Renkli daire ve ortasında baş harfler çizilir.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -145,6 +155,7 @@ public class KutuCercevesi : Panel
 {
     private readonly Control _ic;
 
+    /// <summary>İçteki kutunun kendi kenarlığı kapatılır, çerçeve uygulamanın görünümüyle çizilir.</summary>
     public KutuCercevesi(Control ic)
     {
         _ic = ic;
@@ -194,6 +205,7 @@ public class KutuCercevesi : Panel
         Invalidate();
     }
 
+    /// <summary>Çerçeve çizilir; kutu odaktaysa kenar mavi ve kalın olur.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
@@ -203,6 +215,7 @@ public class KutuCercevesi : Panel
         e.Graphics.DrawPath(kalem, yol);
     }
 
+    /// <summary>Çerçevenin içi yuvarlak köşeli olarak boyanır.</summary>
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         e.Graphics.Clear(Parent?.BackColor ?? Tema.Kart);
@@ -224,6 +237,7 @@ public class YildizPuani : Control
     private int _puan;
     private int _onizleme;
 
+    /// <summary>Yıldız puanı kontrolünün boyut ve görünüm ayarları.</summary>
     public YildizPuani()
     {
         DoubleBuffered = true;
@@ -241,6 +255,7 @@ public class YildizPuani : Control
         set { _puan = Math.Clamp(value, 0, YildizSayisi); Invalidate(); PuanDegisti?.Invoke(_puan); }
     }
 
+    /// <summary>Puanın anlamını yazıyla verir (ör. 4 için "İyi").</summary>
     public static string Aciklama(int puan) => puan switch
     {
         1 => "Çok zayıf",
@@ -251,16 +266,21 @@ public class YildizPuani : Control
         _ => "Puan seçin"
     };
 
+    /// <summary>Farenin bulunduğu yıldızın sırasını verir; yıldızların dışındaysa 0 döner.</summary>
     private int YildizAt(int x) => Enabled && x >= 0 && x < YildizSayisi * (Boyut + 4) ? x / (Boyut + 4) + 1 : 0;
 
+    /// <summary>Fare bir yıldızın üzerindeyken o puan önizleme olarak gösterilir.</summary>
     protected override void OnMouseMove(MouseEventArgs e) { _onizleme = YildizAt(e.X); Invalidate(); base.OnMouseMove(e); }
+    /// <summary>Fare çıkınca önizleme kaldırılır.</summary>
     protected override void OnMouseLeave(EventArgs e) { _onizleme = 0; Invalidate(); base.OnMouseLeave(e); }
+    /// <summary>Tıklanan yıldız puan olarak seçilir.</summary>
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
         if (YildizAt(e.X) is int p and > 0) Puan = p;
     }
 
+    /// <summary>Seçili veya önizlenen puana kadar olan yıldızlar dolu, diğerleri boş çizilir.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
@@ -300,6 +320,7 @@ public class YildizPuani : Control
 /// <summary>Ortak çizim yardımcıları.</summary>
 public static class Cizim
 {
+    /// <summary>Köşeleri yuvarlatılmış dikdörtgen şeklini oluşturur (kartlar ve düğmeler için).</summary>
     public static GraphicsPath YuvarlakDikdortgen(Rectangle r, int yaricap)
     {
         int c = Math.Max(1, Math.Min(yaricap * 2, Math.Min(r.Width, r.Height)));
@@ -345,6 +366,7 @@ public class MesajBalonu : Control
     private const TextFormatFlags MetinBicimi =
         TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl;
 
+    /// <summary>Balonun rengi mesajın kimden geldiğine göre belirlenir.</summary>
     public MesajBalonu(string metin, bool kullanicininMesaji)
     {
         Text = metin;
@@ -370,6 +392,7 @@ public class MesajBalonu : Control
         Margin = new Padding(sol, 0, 0, 12);
     }
 
+    /// <summary>Yuvarlak köşeli balon ve içinde satırlara bölünmüş metin çizilir.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(Parent?.BackColor ?? Tema.Kart);
@@ -382,6 +405,7 @@ public class MesajBalonu : Control
     }
 }
 
+/// <summary>İlerleme çubuğundaki bir adımın durumu.</summary>
 public enum AdimDurumu { Tamamlandi, Devam, Bekliyor }
 
 /// <summary>İlerleme çubuğundaki tek bir adım: başlık, kısa açıklama ve durum.</summary>
@@ -396,6 +420,7 @@ public class IlerlemeCubugu : Control
     private const int Cap = 34;
     private IReadOnlyList<IlerlemeAdimi> _adimlar = Array.Empty<IlerlemeAdimi>();
 
+    /// <summary>İlerleme çubuğunun görünüm ayarları.</summary>
     public IlerlemeCubugu()
     {
         BackColor = Tema.Kart;
@@ -411,6 +436,7 @@ public class IlerlemeCubugu : Control
         set { _adimlar = value; Invalidate(); }
     }
 
+    /// <summary>Adımlar eşit aralıklarla çizilir: bağlantı çizgisi, daire, başlık ve açıklama.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(BackColor);
@@ -429,12 +455,14 @@ public class IlerlemeCubugu : Control
         }
     }
 
+    /// <summary>İki adım arasındaki çizgi çizilir; önceki adım tamamlandıysa yeşil olur.</summary>
     private static void BaglantiCiz(Graphics g, int x1, int x2, bool tamamlandi)
     {
         using var kalem = new Pen(tamamlandi ? Tema.Basari : Tema.Kenar, 3);
         g.DrawLine(kalem, x1 + Cap / 2 + 6, Cap / 2, x2 - Cap / 2 - 6, Cap / 2);
     }
 
+    /// <summary>Adımın dairesi çizilir: tamamlandıysa yeşil ve onaylı, devam ediyorsa mavi, bekliyorsa gri.</summary>
     private static void DaireCiz(Graphics g, int merkez, int sira, AdimDurumu durum)
     {
         var alan = new Rectangle(merkez - Cap / 2, 0, Cap, Cap);
@@ -463,6 +491,7 @@ public class IlerlemeCubugu : Control
                               TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }
 
+    /// <summary>Adımın başlığı ve altına açıklaması yazılır.</summary>
     private static void MetinleriYaz(Graphics g, Rectangle alan, IlerlemeAdimi adim)
     {
         const TextFormatFlags orta = TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis;
@@ -476,6 +505,7 @@ public class IlerlemeCubugu : Control
 /// <summary>Simge, büyük değer ve açıklama içeren özet kutucuğu (ana sayfa ve Dashboard'da).</summary>
 public class OzetKutucugu : KartPanel
 {
+    /// <summary>Kutucuk oluşturulur: solda renkli simge, yanında başlık ve büyük değer, altta açıklama.</summary>
     public OzetKutucugu(string simge, Color renk, string deger, string baslik, string altMetin)
     {
         Size = new Size(262, 124);

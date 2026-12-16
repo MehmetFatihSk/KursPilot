@@ -6,6 +6,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Sınav listesindeki bir satır.</summary>
 public sealed class SinavSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -51,6 +52,7 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
     private readonly bool _sadeceKendi;
     private readonly ComboBox _tur;
 
+    /// <summary>Sınav listesi kurulur; kursiyer yalnızca kendi sınavlarını görür.</summary>
     public SinavlarSayfasi(Oturum oturum, bool sadeceKendi) : base(oturum)
     {
         _sadeceKendi = sadeceKendi;
@@ -68,6 +70,7 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
 
     protected override string KayitAdi => "sınav";
 
+    /// <summary>Sınavlar arama metnine göre süzülerek listelenir.</summary>
     protected override List<SinavSatiri> SatirlariGetir(Servisler servisler, string arama)
     {
         List<Sinav> sinavlar = _sadeceKendi ? servisler.Sinav.KendiSinavlarim() : servisler.Sinav.Listele();
@@ -78,6 +81,7 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
             .ToList();
     }
 
+    /// <summary>Listenin altında sınav sayısı ve başarı oranı yazılır.</summary>
     protected override string SayacMetni(List<SinavSatiri> satirlar)
     {
         int basarili = satirlar.Count(s => s.Basarili);
@@ -85,8 +89,10 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
         return $"{satirlar.Count} sınav   ·   {basarili} başarılı   ·   {satirlar.Count - basarili} başarısız{oran}";
     }
 
+    /// <summary>İki satırın aynı sınava ait olup olmadığını Id ile karşılaştırır.</summary>
     protected override bool AyniKayit(SinavSatiri a, SinavSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(SinavSatiri.Tarih)]!.DefaultCellStyle.Format = "dd.MM.yyyy";
@@ -97,6 +103,7 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
         tablo.Columns[nameof(SinavSatiri.Kursiyer)]!.Visible = !_sadeceKendi;
     }
 
+    /// <summary>Tür ve sonuç sütunlarının rozet renkleri: başarılı yeşil, başarısız kırmızı.</summary>
     protected override Color? RozetRengi(string sutunAdi, SinavSatiri satir) => sutunAdi switch
     {
         nameof(SinavSatiri.Tur) => satir.Teorik ? Tema.Birincil : Tema.Mor,
@@ -104,12 +111,14 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
         _ => null
     };
 
+    /// <summary>Satıra çift tıklanınca sınav ayrıntıları gösterilir.</summary>
     protected override void SatirAc(SinavSatiri satir)
     {
         using var form = new SinavDetayForm(Oturum, satir.Id, _sadeceKendi);
         form.ShowDialog(this);
     }
 
+    /// <summary>Sınav sonucu girme penceresini açar.</summary>
     private void Yeni()
     {
         using var form = new SinavForm(Oturum);
@@ -124,6 +133,7 @@ public class SinavlarSayfasi : ListeSayfasi<SinavSatiri>
 /// <summary>Bir sınavın ayrıntıları (yalnızca görüntüleme).</summary>
 public class SinavDetayForm : DiyalogFormu
 {
+    /// <summary>Sınav sonucunun ayrıntılarının gösterildiği salt okunur pencere.</summary>
     public SinavDetayForm(Oturum oturum, int sinavId, bool sadeceKendi)
         : base("Sınav sonucu", "Kapat", sutunSayisi: 2, simge: Tema.Simgeler.Mezuniyet)
     {
@@ -152,5 +162,6 @@ public class SinavDetayForm : DiyalogFormu
         BilgiSatiriEkle("Sonuç", s.SonucMetni, s.BasariliMi() ? Tema.Basari : Tema.Tehlike);
     }
 
+    /// <summary>Bu pencerede kaydedilecek bir şey yoktur.</summary>
     protected override void Kaydet() { }
 }

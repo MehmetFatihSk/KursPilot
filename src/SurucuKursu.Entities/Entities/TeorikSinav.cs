@@ -20,5 +20,6 @@ public class TeorikSinav : Sinav
 
     public override string SinavTuru => "Teorik Sınav";
 
+    /// <summary>Teorik sınav, puan geçme notuna (70) ulaşırsa başarılı sayılır (çok biçimlilik).</summary>
     public override bool BasariliMi() => Puan >= GecmeNotu;
 }

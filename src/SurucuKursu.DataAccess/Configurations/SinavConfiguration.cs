@@ -11,6 +11,7 @@ namespace SurucuKursu.DataAccess.Configurations;
 /// </summary>
 public class SinavConfiguration : IEntityTypeConfiguration<Sinav>
 {
+    /// <summary>İki sınav türü tek tabloda tutulur; Tur sütunu satırın hangi sınıfa ait olduğunu belirtir.</summary>
     public void Configure(EntityTypeBuilder<Sinav> builder)
     {
         builder.ToTable("Sinavlar");
@@ -25,8 +26,10 @@ public class SinavConfiguration : IEntityTypeConfiguration<Sinav>
     }
 }
 
+/// <summary>Direksiyon sınavına özel alanların ayarları.</summary>
 public class DireksiyonSinaviConfiguration : IEntityTypeConfiguration<DireksiyonSinavi>
 {
+    /// <summary>Hata notları alanının uzunluğu ve araçla ilişki burada tanımlanır.</summary>
     public void Configure(EntityTypeBuilder<DireksiyonSinavi> builder)
     {
         builder.Property(s => s.HataNotlari).HasMaxLength(500);

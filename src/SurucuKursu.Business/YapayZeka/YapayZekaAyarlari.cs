@@ -33,6 +33,7 @@ public sealed class YapayZekaAyarlari
 
     public bool Yapilandirildi => !string.IsNullOrWhiteSpace(ApiAnahtari);
 
+    /// <summary>Yapay zekâ ayarları appsettings.json dosyasından okunur; anahtar yoksa ortam değişkenine bakılır.</summary>
     public static YapayZekaAyarlari Oku()
     {
         var bolum = BaglantiAyarlari.Yapilandirma().GetSection("YapayZeka");
@@ -53,6 +54,7 @@ public sealed class YapayZekaAyarlari
         };
     }
 
+    /// <summary>Ayardaki değer geçerli bir pozitif sayı değilse varsayılan değer kullanılır.</summary>
     private static int TamSayi(string? deger, int varsayilan) =>
         int.TryParse(deger, out int sonuc) && sonuc > 0 ? sonuc : varsayilan;
 }

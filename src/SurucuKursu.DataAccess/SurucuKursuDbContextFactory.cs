@@ -9,8 +9,10 @@ namespace SurucuKursu.DataAccess;
 /// </summary>
 public class SurucuKursuDbContextFactory : IDesignTimeDbContextFactory<SurucuKursuDbContext>
 {
+    /// <summary>Migration komutları (dotnet ef) veritabanı bağlantısını bu metotla oluşturur.</summary>
     public SurucuKursuDbContext CreateDbContext(string[] args) => Olustur();
 
+    /// <summary>Ayarlardaki bağlantı dizesiyle SQLite kullanan yeni bir veritabanı bağlantısı oluşturur.</summary>
     public static SurucuKursuDbContext Olustur()
     {
         var options = new DbContextOptionsBuilder<SurucuKursuDbContext>()

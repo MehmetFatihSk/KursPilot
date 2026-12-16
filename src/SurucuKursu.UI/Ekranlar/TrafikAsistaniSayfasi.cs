@@ -32,6 +32,7 @@ public class TrafikAsistaniSayfasi : UserControl
     private readonly Label _kalanHak;
     private FlowLayoutPanel? _oneriler;
 
+    /// <summary>Sayfa, yetki kontrolüyle oluşturulan Trafik Asistanı ile açılır.</summary>
     public TrafikAsistaniSayfasi(Oturum oturum) : this(YapayZekaFabrikasi.TrafikAsistaniOlustur(oturum))
     {
     }
@@ -156,6 +157,7 @@ public class TrafikAsistaniSayfasi : UserControl
 
     // ---------- Mesajlar ----------
 
+    /// <summary>Karşılama mesajı ve tıklanınca gönderilen örnek sorular gösterilir.</summary>
     private void KarsilamayiGoster()
     {
         MesajEkle(KarsilamaMetni, kullanicininMesaji: false);
@@ -175,6 +177,7 @@ public class TrafikAsistaniSayfasi : UserControl
         _mesajlar.Controls.Add(_oneriler);
     }
 
+    /// <summary>Sohbete yeni bir mesaj balonu ekler ve görünür olacak şekilde kaydırır.</summary>
     private MesajBalonu MesajEkle(string metin, bool kullanicininMesaji)
     {
         var balon = new MesajBalonu(metin, kullanicininMesaji);
@@ -197,6 +200,7 @@ public class TrafikAsistaniSayfasi : UserControl
         _mesajlar.AutoScrollPosition = new Point(0, hedef);   // en alttan fazlası verilirse en alta kaydırılır
     }
 
+    /// <summary>Bir mesaj balonunu sohbetten kaldırır.</summary>
     private void MesajKaldir(Control mesaj)
     {
         _mesajlar.Controls.Remove(mesaj);
@@ -246,6 +250,7 @@ public class TrafikAsistaniSayfasi : UserControl
         _soru.Focus();
     }
 
+    /// <summary>Onay alınırsa sohbet geçmişi silinir ve karşılama yeniden gösterilir.</summary>
     private void YeniSohbet()
     {
         if (_oneriler is not null)
@@ -261,12 +266,14 @@ public class TrafikAsistaniSayfasi : UserControl
 
     // ---------- Durum bilgileri ----------
 
+    /// <summary>Yanıt beklenirken soru kutusu ve Gönder düğmesi kilitlenir.</summary>
     private void Mesgul(bool mesgul)
     {
         _soru.ReadOnly = mesgul;
         _gonder.Enabled = !mesgul && _asistan.KalanSoruHakki > 0;
     }
 
+    /// <summary>Kalan soru hakkı yazılır; hak azaldıysa kırmızı olur, bittiyse Gönder kapanır.</summary>
     private void HakBilgisiniGuncelle()
     {
         int kalan = _asistan.KalanSoruHakki;
@@ -275,6 +282,7 @@ public class TrafikAsistaniSayfasi : UserControl
         _gonder.Enabled = kalan > 0;
     }
 
+    /// <summary>Yazılan karakter sayısı gösterilir; sınır aşılırsa kırmızı olur.</summary>
     private void KarakterSayaciniGuncelle()
     {
         int uzunluk = _soru.Text.Trim().Length;

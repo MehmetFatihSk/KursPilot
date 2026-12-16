@@ -186,9 +186,11 @@ public abstract class DiyalogFormu : Form
 
     // --- Çerçevesiz pencereyi sürükleme ve gölge ---
 
+    /// <summary>Windows işlevi: farenin tuttuğu pencereyi bırakır (pencereyi sürüklemek için).</summary>
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool ReleaseCapture();
 
+    /// <summary>Windows işlevi: pencereye mesaj gönderir (pencereyi sürüklemek için).</summary>
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
@@ -341,6 +343,7 @@ public abstract class DiyalogFormu : Form
         }
     }
 
+    /// <summary>Bir kontrolün içindeki bütün kontrolleri, iç içe olanlar dahil sırayla verir.</summary>
     private static IEnumerable<Control> TumAltKontroller(Control kok)
     {
         foreach (Control c in kok.Controls)
@@ -441,6 +444,7 @@ public abstract class DiyalogFormu : Form
     /// <summary>Alt sınıfın asıl işi: servisi çağırır. Hata fırlatırsa form açık kalır.</summary>
     protected abstract void Kaydet();
 
+    /// <summary>Kaydet'e basılınca alt sınıfın Kaydet metodu çalışır; hata olursa mesaj gösterilir ve pencere açık kalır.</summary>
     private void TamamTiklandi()
     {
         try

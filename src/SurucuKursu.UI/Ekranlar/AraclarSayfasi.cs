@@ -7,6 +7,7 @@ using SurucuKursu.UI.Ortak;
 
 namespace SurucuKursu.UI.Ekranlar;
 
+/// <summary>Araç listesindeki bir satır: tabloda gösterilecek alanlar.</summary>
 public sealed class AracSatiri
 {
     [Browsable(false)] public int Id { get; init; }
@@ -47,6 +48,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
     private readonly CheckBox _pasifler;
     private readonly CheckBox _bakimGelenler;
 
+    /// <summary>Araç listesi kurulur; ekleme, silme ve aktiflik düğmeleri yalnızca yetkili rollere gösterilir.</summary>
     public AraclarSayfasi(Oturum oturum) : base(oturum)
     {
         _yonetebilir = oturum.YetkisiVar(Yetki.TanimYonet);
@@ -66,6 +68,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
 
     protected override string KayitAdi => "araç";
 
+    /// <summary>Araçlar (veya yalnızca bakımı gelenler) arama metnine göre süzülerek listelenir.</summary>
     protected override List<AracSatiri> SatirlariGetir(Servisler servisler, string arama)
     {
         // "Bakımı gelenler" listesi servisin kendi kuralını kullanır (yalnızca aktif araçlar)
@@ -79,8 +82,10 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
             .ToList();
     }
 
+    /// <summary>İki satırın aynı araca ait olup olmadığını Id ile karşılaştırır (yenilemeden sonra seçimi korumak için).</summary>
     protected override bool AyniKayit(AracSatiri a, AracSatiri b) => a.Id == b.Id;
 
+    /// <summary>Tablo sütunlarının genişlikleri ve biçimleri ayarlanır.</summary>
     protected override void SutunlariDuzenle(DataGridView tablo)
     {
         tablo.Columns[nameof(AracSatiri.Yil)]!.FillWeight = 50;
@@ -91,6 +96,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
                 satir.DefaultCellStyle.ForeColor = Tema.SolukYazi;
     }
 
+    /// <summary>Bakım ve durum sütunlarının rozet renkleri belirlenir.</summary>
     protected override Color? RozetRengi(string sutunAdi, AracSatiri satir) => sutunAdi switch
     {
         nameof(AracSatiri.Bakim) => satir.BakimGerekli ? Tema.Uyari : Tema.Basari,
@@ -98,6 +104,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
         _ => null
     };
 
+    /// <summary>Satıra çift tıklanınca araç penceresi açılır; yetkisi olmayan yalnızca görüntüler.</summary>
     protected override void SatirAc(AracSatiri satir)
     {
         using var form = new AracForm(Oturum, satir.Id, saltOkunur: !_yonetebilir);
@@ -105,6 +112,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
             Yenile();
     }
 
+    /// <summary>Yeni araç penceresini açar.</summary>
     private void Yeni()
     {
         using var form = new AracForm(Oturum, null, saltOkunur: false);
@@ -112,6 +120,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
             Yenile(s => s.Id == form.KaydedilenId);
     }
 
+    /// <summary>Onay alınırsa seçili araç aktif veya pasif yapılır.</summary>
     private void AktiflikDegistir()
     {
         AracSatiri satir = Secili!;
@@ -127,6 +136,7 @@ public class AraclarSayfasi : ListeSayfasi<AracSatiri>
         Yenile();
     }
 
+    /// <summary>Onay alınırsa araç silinir; derste kullanılmışsa iş katmanı izin vermez.</summary>
     private void Sil(AracSatiri satir)
     {
         if (!Mesaj.Onay($"{satir.Plaka} kalıcı olarak silinsin mi?"))
@@ -151,6 +161,7 @@ public class AracForm : DiyalogFormu
     private readonly DateTimePicker _sonBakim;
     private readonly CheckBox _aktif;
 
+    /// <summary>Araç ekleme, düzenleme veya görüntüleme penceresi.</summary>
     public AracForm(Oturum oturum, int? id, bool saltOkunur)
         : base(id is null ? "Yeni araç" : saltOkunur ? "Araç bilgileri" : "Aracı düzenle", "Kaydet", sutunSayisi: 2, simge: Tema.Simgeler.Araba)
     {
@@ -200,6 +211,7 @@ public class AracForm : DiyalogFormu
 
     public int KaydedilenId { get; private set; }
 
+    /// <summary>Formdaki bilgiler araca aktarılır ve iş katmanı üzerinden kaydedilir.</summary>
     protected override void Kaydet()
     {
         // Alanlar formdaki sırayla aktarılır; ilk hatalı alan ilk uyarıyı verir

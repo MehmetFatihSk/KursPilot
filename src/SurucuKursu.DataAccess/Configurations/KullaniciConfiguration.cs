@@ -4,8 +4,10 @@ using SurucuKursu.Entities.Entities;
 
 namespace SurucuKursu.DataAccess.Configurations;
 
+/// <summary>Kullanicilar tablosunun ayarları (Fluent API).</summary>
 public class KullaniciConfiguration : IEntityTypeConfiguration<Kullanici>
 {
+    /// <summary>Tablo adı, benzersiz kullanıcı adı ve eğitmen/kursiyer ilişkileri burada tanımlanır; bir kişinin en fazla bir hesabı olabilir.</summary>
     public void Configure(EntityTypeBuilder<Kullanici> builder)
     {
         builder.ToTable("Kullanicilar");

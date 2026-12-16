@@ -34,6 +34,7 @@ public static class BaglantiAyarlari
         return builder.Build();
     }
 
+    /// <summary>Veritabanı bağlantı dizesini verir; ayarda yoksa varsayılan dosya yolu kullanılır.</summary>
     public static string BaglantiDizesi()
     {
         string? ayar = Yapilandirma().GetConnectionString("SurucuKursuDb");

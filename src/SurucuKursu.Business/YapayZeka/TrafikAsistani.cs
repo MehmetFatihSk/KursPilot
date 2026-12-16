@@ -25,6 +25,7 @@ public class TrafikAsistani : AsistanBase
     private readonly int _maksimumSoruUzunlugu;
     private int _sorulanSoru;
 
+    /// <summary>Soru sayısı ve uzunluğu sınırları ayarlardan verilir.</summary>
     public TrafikAsistani(IAiServisi ai, int oturumSoruLimiti, int maksimumSoruUzunlugu) : base(ai)
     {
         _oturumSoruLimiti = oturumSoruLimiti;

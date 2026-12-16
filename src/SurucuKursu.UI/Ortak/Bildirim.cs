@@ -7,6 +7,7 @@ namespace SurucuKursu.UI.Ortak;
 /// <summary>Kod gönderildikten sonra kullanıcıya gösterilen bilgi.</summary>
 public static class Bildirim
 {
+    /// <summary>Doğrulama kodunun gönderildiğini bildirir; test modundaysa e-postanın yazıldığı klasör de gösterilir.</summary>
     public static void KodGonderildi(KodGonderimSonucu sonuc, string? onEk = null)
     {
         string metin = (onEk is null ? "" : onEk + "\n\n") +
@@ -27,6 +28,7 @@ public static class Bildirim
             KlasoruAc();
     }
 
+    /// <summary>Test modundaki e-postaların yazıldığı klasörü Dosya Gezgini'nde açar.</summary>
     public static void KlasoruAc()
     {
         Directory.CreateDirectory(EpostaAyarlari.TestKlasoru);

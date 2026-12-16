@@ -12,6 +12,7 @@ public class SifreDegistirForm : DiyalogFormu
     private readonly TextBox _yeniSifre;
     private readonly TextBox _yeniSifreTekrar;
 
+    /// <summary>Mevcut şifre ve iki kez yeni şifrenin girildiği pencere.</summary>
     public SifreDegistirForm(Oturum oturum) : base("Şifremi değiştir", "Değiştir", simge: Tema.Simgeler.Anahtar)
     {
         _oturum = oturum;
@@ -20,6 +21,7 @@ public class SifreDegistirForm : DiyalogFormu
         _yeniSifreTekrar = AlanEkle("Yeni şifre (tekrar):", SifreKutusu());
     }
 
+    /// <summary>Yeni şifreler aynıysa mevcut şifre kontrol edilir ve şifre değiştirilir.</summary>
     protected override void Kaydet()
     {
         if (_yeniSifre.Text != _yeniSifreTekrar.Text)

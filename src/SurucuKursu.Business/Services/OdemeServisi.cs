@@ -18,6 +18,7 @@ public class OdemeServisi : ServisBase<Odeme>
     private readonly IRepository<Kullanici> _kullaniciRepo;
     private readonly IEpostaServisi _eposta;
 
+    /// <summary>Ödeme işlemleri için gereken tablolar ve e-posta servisi dışarıdan verilir.</summary>
     public OdemeServisi(IRepository<Odeme> repo, IRepository<Kursiyer> kursiyerRepo, IRepository<Kullanici> kullaniciRepo,
                         IEpostaServisi eposta, Oturum? oturum)
         : base(repo, oturum)
@@ -37,6 +38,7 @@ public class OdemeServisi : ServisBase<Odeme>
     protected override Yetki OkumaYetkisi => Yetki.OdemeGoruntule;
     protected override Yetki YazmaYetkisi => Yetki.OdemeAl;
 
+    /// <summary>Ödemeler kursiyer bilgisiyle birlikte, en yenisi üstte listelenir.</summary>
     protected override List<Odeme> TumKayitlar() =>
         Repo.Sorgula().Include(o => o.Kursiyer).OrderByDescending(o => o.Tarih).ThenByDescending(o => o.Id).ToList();
 
@@ -121,6 +123,7 @@ public class OdemeServisi : ServisBase<Odeme>
         };
     }
 
+    /// <summary>Ödeme tipinin e-postada görünen adı.</summary>
     private static string OdemeTipiMetni(OdemeTipi tip) => tip switch
     {
         OdemeTipi.KrediKarti => "Kredi kartı (POS)",
@@ -132,6 +135,7 @@ public class OdemeServisi : ServisBase<Odeme>
     private int KendiKursiyerId() =>
         Oturum?.KursiyerId ?? throw new YetkisizIslemException("Bu işlem yalnızca kursiyer hesapları içindir.");
 
+    /// <summary>Ödeme kuralları: tarih ileri olamaz, kursiyer seçilmiş olmalı, tutar kalan borcu aşamaz.</summary>
     protected override void OrtakKontrol(Odeme odeme)
     {
         if (odeme.Tarih.Date > DateTime.Today)

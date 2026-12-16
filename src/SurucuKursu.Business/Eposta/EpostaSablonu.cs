@@ -54,11 +54,13 @@ public static class EpostaSablonu
         return bellek.ToArray();
     }
 
+    /// <summary>İçerikten hem HTML hem düz metin hâli üretilerek gönderilecek e-posta hazırlanır.</summary>
     public static EpostaMesaji Mesaj(string alici, string konu, EpostaIcerigi icerik) =>
         new(alici, konu, DuzMetin(icerik), Html(icerik));
 
     // ---------- HTML ----------
 
+    /// <summary>E-postanın HTML hâli: üst bant, başlık, metin, kod kutusu, bilgi tablosu ve alt bilgi sırayla eklenir.</summary>
     public static string Html(EpostaIcerigi icerik)
     {
         var govde = new StringBuilder();
@@ -150,12 +152,14 @@ public static class EpostaSablonu
             """;
     }
 
+    /// <summary>E-postanın en altındaki otomatik gönderim notu.</summary>
     private static string AltBilgi() => $"""
         <tr><td align="center" style="padding:20px 12px;font-family:{YaziAilesi};font-size:12px;line-height:18px;color:{AcikYazi};">
           Bu e-posta KursPilot Sürücü Kursu tarafından otomatik olarak gönderilmiştir.<br>Lütfen bu e-postayı yanıtlamayın.
         </td></tr>
         """;
 
+    /// <summary>Metni, verilen stille bir HTML paragrafı olarak yazar.</summary>
     private static string Paragraf(string metin, string stil) => $"<p style=\"{stil}\">{Kodla(metin)}</p>";
 
     /// <summary>Metindeki özel karakterler (&lt;, &amp; ...) HTML'e güvenli biçimde yazılır.</summary>

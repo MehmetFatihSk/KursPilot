@@ -25,6 +25,7 @@ public class AnaSayfa : UserControl
     private KartPanel? _dersListesi;
     private KartPanel? _kisayollar;
 
+    /// <summary>Ana sayfa kurulur; kısayol düğmeleri, ekranları açmak için ana pencereye haber verir.</summary>
     public AnaSayfa(Oturum oturum, Action<string> ekranAc)
     {
         _oturum = oturum;
@@ -52,6 +53,7 @@ public class AnaSayfa : UserControl
 
     private bool _yerlesiyor;
 
+    /// <summary>Karşılama kartı, özet kutucukları, ders listesi ve kısayollar pencere genişliğine göre yerleştirilir.</summary>
     private void Yerlestir()
     {
         // Kaydırma çubuğunun yeri her zaman ayrılır. Aksi halde çubuk görünüp kayboldukça genişlik
@@ -101,6 +103,7 @@ public class AnaSayfa : UserControl
     /// <summary>Bir düğmeye odaklanınca sayfanın kendiliğinden aşağı kaymasını engeller.</summary>
     protected override Point ScrollToControl(Control activeControl) => DisplayRectangle.Location;
 
+    /// <summary>Sayfa açılınca kullanıcının rolüne göre özet bilgiler yüklenir.</summary>
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -125,6 +128,7 @@ public class AnaSayfa : UserControl
 
     // ---------- Role göre içerik ----------
 
+    /// <summary>Yönetici ve sekreter için özet: aktif kursiyer, bugünkü dersler, bakımı gelen araç ve bu ayki tahsilat.</summary>
     private void KursOzeti(Servisler s)
     {
         List<Kursiyer> kursiyerler = s.Kursiyer.Listele();
@@ -147,6 +151,7 @@ public class AnaSayfa : UserControl
                                       "Bugün planlanmış ders yok.");
     }
 
+    /// <summary>Eğitmen için özet: bugünkü ve önümüzdeki hafta dersleri, tamamlanan dersler ve kursiyerleri.</summary>
     private void EgitmenOzeti(Servisler s)
     {
         List<DireksiyonDersi> dersler = s.Ders.KendiDerslerim();
@@ -163,6 +168,7 @@ public class AnaSayfa : UserControl
                                       "Planlanmış dersiniz yok.");
     }
 
+    /// <summary>Kursiyer için özet: direksiyon saati, kalan borç, teorik sınav durumu ve sıradaki ders.</summary>
     private void KursiyerOzeti(Servisler s)
     {
         Kursiyer k = s.Kursiyer.KendiBilgilerim();
@@ -182,11 +188,13 @@ public class AnaSayfa : UserControl
                                       "Planlanmış dersiniz yok.");
     }
 
+    /// <summary>Kursiyerin son girdiği sınavın sonucu; hiç girmediyse "Girmedi".</summary>
     private static string SinavDurumu(IEnumerable<Sinav> sinavlar) =>
         sinavlar.OrderBy(x => x.Tarih).LastOrDefault() is { } son ? son.SonucMetni : "Girmedi";
 
     // ---------- Görsel parçalar ----------
 
+    /// <summary>Saate göre "Günaydın / İyi günler / İyi akşamlar" diyen, rolü gösteren karşılama kartı.</summary>
     private KartPanel KarsilamaKarti()
     {
         string selam = DateTime.Now.Hour switch { < 12 => "Günaydın", < 18 => "İyi günler", _ => "İyi akşamlar" };
@@ -225,6 +233,7 @@ public class AnaSayfa : UserControl
         Controls.Add(kart);
     }
 
+    /// <summary>Ders listesi kartını sayfaya ekler.</summary>
     private void DersListesiEkle(string baslik, List<DireksiyonDersi> dersler, Func<DireksiyonDersi, string> aciklama, string bosMetin)
     {
         _dersListesi = DersListesi(baslik, dersler, aciklama, bosMetin);

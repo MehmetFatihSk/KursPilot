@@ -16,6 +16,7 @@ public class IlkYoneticiForm : DiyalogFormu
     private readonly TextBox _sifreTekrar;
     private readonly TextBox _email;
 
+    /// <summary>Sistemde hiç kullanıcı yokken ilk yönetici hesabının oluşturulduğu pencere.</summary>
     public IlkYoneticiForm() : base("İlk kurulum", "Hesabı Oluştur", markali: true)
     {
         Text = "KursPilot – İlk Kurulum";
@@ -29,6 +30,7 @@ public class IlkYoneticiForm : DiyalogFormu
 
     public string OlusturulanKullaniciAdi { get; private set; } = string.Empty;
 
+    /// <summary>İki şifre aynıysa ilk yönetici hesabı oluşturulur.</summary>
     protected override void Kaydet()
     {
         if (_sifre.Text != _sifreTekrar.Text)

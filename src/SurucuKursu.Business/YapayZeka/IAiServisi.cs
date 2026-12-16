@@ -1,5 +1,6 @@
 namespace SurucuKursu.Business.YapayZeka;
 
+/// <summary>Sohbetteki mesajın kimden geldiği: kullanıcı veya asistan.</summary>
 public enum MesajRolu
 {
     Kullanici,

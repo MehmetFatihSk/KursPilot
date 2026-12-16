@@ -11,10 +11,13 @@ namespace SurucuKursu.UI.Ortak;
 /// </summary>
 public static class Mesaj
 {
+    /// <summary>Bilgi mesajı gösterir.</summary>
     public static void Bilgi(string metin) => Goster(metin, MesajTuru.Bilgi);
 
+    /// <summary>Uyarı mesajı gösterir.</summary>
     public static void Uyari(string metin) => Goster(metin, MesajTuru.Uyari);
 
+    /// <summary>Evet/Hayır sorusu sorar; Evet seçilirse true döner.</summary>
     public static bool Onay(string soru) => Goster(soru, MesajTuru.Onay) == DialogResult.OK;
 
     /// <summary>

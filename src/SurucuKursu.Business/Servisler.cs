@@ -36,6 +36,7 @@ public sealed class Servisler : IDisposable
     private DersHatirlatmaServisi? _hatirlatma;
     private IstatistikServisi? _istatistik;
 
+    /// <summary>Bütün servislerin paylaşacağı veritabanı bağlantısı burada açılır.</summary>
     public Servisler(Oturum? oturum = null)
     {
         Oturum = oturum;
@@ -87,5 +88,6 @@ public sealed class Servisler : IDisposable
         OrnekVeri.BosIseYukle(context);
     }
 
+    /// <summary>İş bitince veritabanı bağlantısı kapatılır (using bloğu bitince otomatik çağrılır).</summary>
     public void Dispose() => _context.Dispose();
 }

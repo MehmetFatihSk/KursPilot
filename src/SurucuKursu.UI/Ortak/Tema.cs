@@ -80,6 +80,7 @@ public static class Tema
 
     // --- Kontrol biçimleri ---
 
+    /// <summary>Düğmeye türüne göre (birincil, ikincil, tehlike) uygulamanın görünümü verilir.</summary>
     public static void Dugme(Button dugme, DugmeTuru tur)
     {
         (Color zemin, Color yazi, Color kenar, Color uzeri) = tur switch
@@ -104,6 +105,7 @@ public static class Tema
         dugme.UseVisualStyleBackColor = false;
     }
 
+    /// <summary>Uygulamanın görünümünde yeni bir düğme oluşturur.</summary>
     public static Button YeniDugme(string metin, DugmeTuru tur)
     {
         var dugme = new Button { Text = metin };
@@ -111,6 +113,7 @@ public static class Tema
         return dugme;
     }
 
+    /// <summary>Tabloya uygulamanın görünümü verilir: sade başlıklar, yatay çizgiler, açık mavi seçim.</summary>
     public static void Tablo(DataGridView tablo)
     {
         tablo.BorderStyle = BorderStyle.None;
@@ -143,6 +146,7 @@ public static class Tema
         (int)(renk.G + (255 - renk.G) * oran),
         (int)(renk.B + (255 - renk.B) * oran));
 
+    /// <summary>Ad soyadın baş harflerini verir (ör. "Ece ŞAHİN" için "EŞ").</summary>
     public static string BasHarfler(string ad)
     {
         string[] parcalar = ad.Split(' ', StringSplitOptions.RemoveEmptyEntries);

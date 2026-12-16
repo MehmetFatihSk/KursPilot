@@ -32,5 +32,6 @@ public abstract class Sinav : BaseEntity
 
     public string SonucMetni => BasariliMi() ? "Başarılı" : "Başarısız";
 
+    /// <summary>Sınav listelerde "Tür - Tarih - Sonuç" biçiminde gösterilir.</summary>
     public override string ToString() => $"{SinavTuru} - {Tarih:dd.MM.yyyy} - {SonucMetni}";
 }

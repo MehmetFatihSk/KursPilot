@@ -37,6 +37,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
     private int? _hazirlananId;          // raporu hazırlanmakta olan kursiyer
     private bool _veriGosteriliyor;      // rapor yerine modele gönderilen veri mi gösteriliyor
 
+    /// <summary>Sayfa, yetki kontrolüyle oluşturulan değerlendirici ile açılır.</summary>
     public KursiyerDegerlendirmeSayfasi(Oturum oturum)
         : this(oturum, YapayZekaFabrikasi.KursiyerDegerlendiriciOlustur(oturum))
     {
@@ -186,6 +187,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
         }
     }
 
+    /// <summary>Listede seçilen kursiyerin ayrıntıları yüklenir ve gösterilir.</summary>
     private void SecimDegisti()
     {
         // SelectionChanged sırasında CurrentRow henüz eski satırı gösterebilir; seçili satırlar ise günceldir
@@ -210,6 +212,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
 
     // ---------- Kursiyer bilgileri ----------
 
+    /// <summary>Seçili kursiyerin adı, özeti ve dört özet kutusu doldurulur.</summary>
     private void KursiyeriGoster(Kursiyer? kursiyer)
     {
         _secili = kursiyer;
@@ -244,6 +247,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
         return $"{kursiyer.EhliyetSinifi?.Kod} sınıfı   ·   {Metinler.Durum(kursiyer.Durum)}   ·   {kursiyer.Yas} yaş   ·   Eğitmenler: {egitmenMetni}";
     }
 
+    /// <summary>Tamamlanan derslerin puan ortalamasını hesaplar.</summary>
     private static string OrtalamaPerformans(Kursiyer kursiyer)
     {
         List<int> puanlar = kursiyer.Dersler.Where(d => d.Durum == DersDurumu.Tamamlandi && d.Performans is not null)
@@ -294,6 +298,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
                    "gönderilen veri sağ üstteki bağlantıdan görülebilir.", Tema.SolukYazi);
     }
 
+    /// <summary>Rapor yapay zekâdan arka planda istenir; beklerken düğme kapalı kalır, gelen rapor saklanır.</summary>
     private async void Degerlendir()
     {
         if (_secili is null)
@@ -322,12 +327,14 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
         DurumuGuncelle();
     }
 
+    /// <summary>Rapor ile modele gönderilen anonim veri arasında geçiş yapar.</summary>
     private void VeriGosteriminiDegistir()
     {
         _veriGosteriliyor = !_veriGosteriliyor;
         DurumuGuncelle();
     }
 
+    /// <summary>Rapor alanına tek renkte düz metin yazar.</summary>
     private void DuzYaz(string metin, Color renk)
     {
         _rapor.Clear();
@@ -358,6 +365,7 @@ public class KursiyerDegerlendirmeSayfasi : UserControl
         _rapor.ScrollToCaret();
     }
 
+    /// <summary>Rapor alanının sonuna kalın veya normal yazıyla metin ekler.</summary>
     private void Ekle(string metin, bool kalin)
     {
         _rapor.SelectionStart = _rapor.TextLength;

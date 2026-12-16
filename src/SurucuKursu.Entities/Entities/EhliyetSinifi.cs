@@ -32,5 +32,6 @@ public class EhliyetSinifi : BaseEntity
     public ICollection<Kursiyer> Kursiyerler { get; set; } = new List<Kursiyer>();
     public ICollection<Arac> Araclar { get; set; } = new List<Arac>();
 
+    /// <summary>Sınıf listelerde "B Sınıfı" biçiminde gösterilir.</summary>
     public override string ToString() => $"{Kod} Sınıfı";
 }

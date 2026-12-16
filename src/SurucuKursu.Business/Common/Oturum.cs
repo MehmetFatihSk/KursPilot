@@ -9,6 +9,7 @@ namespace SurucuKursu.Business.Common;
 /// </summary>
 public sealed class Oturum
 {
+    /// <summary>Oturum yalnızca iş katmanında (giriş yapılırken) oluşturulabilir; arayüz kendi başına oturum açamaz.</summary>
     internal Oturum(Kullanici kullanici)
     {
         KullaniciId = kullanici.Id;
@@ -34,14 +35,17 @@ public sealed class Oturum
 
     public string RolAdi => RolGorunenAdi(Rol);
 
+    /// <summary>Kullanıcının rolünün verilen yetkiye sahip olup olmadığını söyler (menüde ekranları göstermek için).</summary>
     public bool YetkisiVar(Yetki yetki) => YetkiMatrisi.YetkisiVar(Rol, yetki);
 
+    /// <summary>Kullanıcının yetkisi yoksa işlem durdurulur ve yetki hatası fırlatılır.</summary>
     public void YetkiGerekli(Yetki yetki)
     {
         if (!YetkisiVar(yetki))
             throw new YetkisizIslemException($"Bu işlem için yetkiniz yok ({RolAdi}).");
     }
 
+    /// <summary>Rolün ekranda görünen Türkçe adını verir.</summary>
     public static string RolGorunenAdi(KullaniciRolu rol) => rol switch
     {
         KullaniciRolu.Yonetici => "Yönetici",

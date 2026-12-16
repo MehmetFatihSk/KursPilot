@@ -23,6 +23,7 @@ public class DogrulamaKodu : BaseEntity
     /// <summary>Yanlış girilme sayısı; sınır aşılınca kod geçersiz olur (tahmin etmeyi engeller).</summary>
     public int HataliDeneme { get; set; }
 
+    /// <summary>Kod kullanılmamışsa, süresi dolmamışsa ve hatalı deneme sınırı aşılmamışsa geçerlidir.</summary>
     public bool GecerliMi(DateTime simdi, int enFazlaDeneme) =>
         !Kullanildi && simdi <= SonKullanmaZamani && HataliDeneme < enFazlaDeneme;
 }

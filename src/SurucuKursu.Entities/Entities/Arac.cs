@@ -3,6 +3,7 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Entities.Entities;
 
+/// <summary>Kursun direksiyon dersi ve sınavlarında kullanılan araç; her araç bir ehliyet sınıfına aittir.</summary>
 public class Arac : BaseEntity
 {
     private string _plaka = string.Empty;
@@ -56,5 +57,6 @@ public class Arac : BaseEntity
     public bool BakimGerekli =>
         SonBakimTarihi is null || SonBakimTarihi.Value.AddMonths(6) < DateTime.Today;
 
+    /// <summary>Araç listelerde "Plaka - Marka Model" biçiminde gösterilir.</summary>
     public override string ToString() => $"{Plaka} - {Marka} {Model}";
 }

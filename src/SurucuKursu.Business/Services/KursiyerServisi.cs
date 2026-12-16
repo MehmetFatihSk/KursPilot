@@ -7,6 +7,7 @@ using SurucuKursu.Entities.Enums;
 
 namespace SurucuKursu.Business.Services;
 
+/// <summary>Kursiyer kayıtlarının iş kuralları: T.C. no benzersizliği, yaş kontrolü, arama ve silme koşulları.</summary>
 public class KursiyerServisi : ServisBase<Kursiyer>
 {
     /// <summary>Ehliyet sınıfına göre ehliyet alma yaşı.</summary>
@@ -22,6 +23,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
     private readonly IRepository<EhliyetSinifi> _sinifRepo;
     private readonly IRepository<Kullanici> _kullaniciRepo;
 
+    /// <summary>Kursiyer işlemleri için gereken tablolar dışarıdan verilir.</summary>
     public KursiyerServisi(IRepository<Kursiyer> repo, IRepository<EhliyetSinifi> sinifRepo,
                            IRepository<Kullanici> kullaniciRepo, Oturum? oturum)
         : base(repo, oturum)
@@ -90,6 +92,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
         Kaydet();
     }
 
+    /// <summary>Aynı T.C. no ile ikinci kursiyer kaydedilemez ve kursiyerin yaşı ehliyet sınıfına uygun olmalıdır.</summary>
     protected override void OrtakKontrol(Kursiyer kursiyer)
     {
         if (Repo.VarMi(k => k.TcNo == kursiyer.TcNo && k.Id != kursiyer.Id))
@@ -108,6 +111,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
                 $"{sinif.Kod} sınıfı için kursiyer en az {ehliyetYasi - 1} yaşında olmalıdır (şu an {kursiyer.Yas}).");
     }
 
+    /// <summary>Dersi, sınavı veya ödemesi olan kursiyer silinemez; bunun yerine "Ayrıldı" yapılır.</summary>
     protected override void SilmeOncesiKontrol(Kursiyer kursiyer)
     {
         bool gecmisiVar = Repo.Sorgula()
@@ -123,6 +127,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
             throw new IsKuraliException("Bu kursiyerin kullanıcı hesabı var. Önce hesabı silin.");
     }
 
+    /// <summary>Kursiyer; ehliyet sınıfı, dersleri, sınavları ve ödemeleriyle birlikte yüklenir.</summary>
     private Kursiyer DetayliYukle(int id) =>
         Repo.Sorgula()
             .Include(k => k.EhliyetSinifi)
@@ -134,6 +139,7 @@ public class KursiyerServisi : ServisBase<Kursiyer>
             .FirstOrDefault(k => k.Id == id)
         ?? throw new IsKuraliException($"Kursiyer bulunamadı (Id: {id}).");
 
+    /// <summary>Türkçe harflere uygun, büyük/küçük harf duyarsız arama yapılır.</summary>
     private static bool IcerirMi(string kaynak, string aranan) =>
         Turkce.IndexOf(kaynak, aranan, CompareOptions.IgnoreCase) >= 0;
 }

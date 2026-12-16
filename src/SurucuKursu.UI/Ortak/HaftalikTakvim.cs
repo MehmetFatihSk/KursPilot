@@ -41,6 +41,7 @@ public class HaftalikTakvim : Control
     private DateTime? _hedef;               // sürükleme başladıysa dersin bırakılacağı başlangıç zamanı
     private bool _tiklamayiYoksay;          // sürükleme bitince ardından gelen tıklama ders açmasın
 
+    /// <summary>Takvimin görünüm ayarları; titremeyi önlemek için çift tamponlu çizim kullanılır.</summary>
     public HaftalikTakvim()
     {
         DoubleBuffered = true;
@@ -68,9 +69,11 @@ public class HaftalikTakvim : Control
 
     public DateTime HaftaSonu => _haftaBasi.AddDays(7);
 
+    /// <summary>Verilen günün içinde bulunduğu haftanın pazartesi gününü verir.</summary>
     public static DateTime HaftaninPazartesi(DateTime gun) =>
         gun.Date.AddDays(-(((int)gun.DayOfWeek + 6) % 7));
 
+    /// <summary>Takvimde gösterilecek dersleri verir ve takvimi yeniden çizer.</summary>
     public void OgeleriAyarla(IEnumerable<TakvimOgesi> ogeler)
     {
         _ogeler = ogeler.ToList();
@@ -82,6 +85,7 @@ public class HaftalikTakvim : Control
     private float GunGenisligi => (Width - SaatSutunu - 1) / 7f;
     private float SaatYuksekligi => Math.Max(24f, (Height - GunBasligi - 1) / (float)(BitisSaati - BaslangicSaati));
 
+    /// <summary>Saatin takvimdeki dikey konumunu (piksel) hesaplar.</summary>
     private float Y(DateTime zaman) =>
         GunBasligi + (float)((zaman.TimeOfDay.TotalHours - BaslangicSaati) * SaatYuksekligi);
 
@@ -97,6 +101,7 @@ public class HaftalikTakvim : Control
         }
     }
 
+    /// <summary>Takvim katman katman çizilir: saat çizgileri, günler, dersler, şimdiki saat ve sürükleme hedefi.</summary>
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
@@ -211,6 +216,7 @@ public class HaftalikTakvim : Control
         g.FillEllipse(nokta, x - 4, y - 4, 8, 8);
     }
 
+    /// <summary>Bir ders, rengi, başlığı ve alt başlığıyla yuvarlak köşeli kutu olarak çizilir.</summary>
     private void OgeCiz(Graphics g, TakvimOgesi oge, Rectangle alan)
     {
         bool uzerinde = ReferenceEquals(oge, _uzerindeki);
@@ -261,6 +267,7 @@ public class HaftalikTakvim : Control
 
     // ---------- Fare ----------
 
+    /// <summary>Verilen noktadaki dersi bulur; boş alansa null döner.</summary>
     private TakvimOgesi? Bul(Point p) => _cizilenler.LastOrDefault(c => c.Alan.Contains(p)).Oge;
 
     /// <summary>Noktanın denk geldiği gün ve saat (gün, haftanın içinde kalacak şekilde sınırlanır).</summary>
@@ -271,6 +278,7 @@ public class HaftalikTakvim : Control
         return _haftaBasi.AddDays(gun).AddHours(saat);
     }
 
+    /// <summary>Taşınabilir bir derse basılınca ders tutulur; sürükleme fare oynayınca başlar.</summary>
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
@@ -285,6 +293,7 @@ public class HaftalikTakvim : Control
         Focus();   // Esc tuşunu alabilmek için
     }
 
+    /// <summary>Ders tutuluyorsa sürükleme güncellenir, değilse farenin üzerindeki ders vurgulanır.</summary>
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -324,6 +333,7 @@ public class HaftalikTakvim : Control
         }
     }
 
+    /// <summary>Fare bırakılınca sürükleme biter; ders yer değiştirdiyse taşıma olayı çalışır.</summary>
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
@@ -341,6 +351,7 @@ public class HaftalikTakvim : Control
             OgeTasindi?.Invoke(oge, hedef.Value);
     }
 
+    /// <summary>Sürükleme sırasında Esc'ye basılırsa sürükleme iptal edilir.</summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -359,6 +370,7 @@ public class HaftalikTakvim : Control
             SuruklemeyiBitir();
     }
 
+    /// <summary>Sürükleme bilgileri temizlenir ve takvim yeniden çizilir.</summary>
     private void SuruklemeyiBitir()
     {
         _tutulan = null;
@@ -367,6 +379,7 @@ public class HaftalikTakvim : Control
         Invalidate();
     }
 
+    /// <summary>Fare takvimden çıkınca vurgu kaldırılır.</summary>
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
@@ -374,6 +387,7 @@ public class HaftalikTakvim : Control
         Invalidate();
     }
 
+    /// <summary>Bir derse tıklanınca dersi açma olayı çalışır; sürüklemenin ardından gelen tıklama yok sayılır.</summary>
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
@@ -386,6 +400,7 @@ public class HaftalikTakvim : Control
             OgeTiklandi?.Invoke(oge);
     }
 
+    /// <summary>Boş bir saate çift tıklanınca o saat yarım saate yuvarlanır ve ders planlama olayı çalışır.</summary>
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         base.OnMouseDoubleClick(e);

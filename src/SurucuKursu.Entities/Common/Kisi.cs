@@ -53,5 +53,6 @@ public abstract class Kisi : BaseEntity
     /// <summary>Her alt sınıf kendi rolünü söyler (çok biçimlilik).</summary>
     public abstract string RolAdi { get; }
 
+    /// <summary>Kişi listelerde "Ad Soyad (Rol)" biçiminde gösterilir.</summary>
     public override string ToString() => $"{AdSoyad} ({RolAdi})";
 }

@@ -10,6 +10,7 @@ namespace SurucuKursu.DataAccess.Configurations;
 /// </summary>
 public abstract class KisiConfiguration<T> : IEntityTypeConfiguration<T> where T : Kisi
 {
+    /// <summary>Kursiyer ve eğitmen tablolarında ortak olan kişi alanlarının ayarları (T.C. no benzersiz).</summary>
     public virtual void Configure(EntityTypeBuilder<T> builder)
     {
         builder.Property(k => k.TcNo).HasMaxLength(11).IsRequired();

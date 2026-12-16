@@ -17,6 +17,7 @@ public class BaskiOnizlemeFormu : Form
     private int _sayfaSayisi;
     private int _yakinlikSirasi = -1;   // -1: sayfa pencereye sığdırılır
 
+    /// <summary>Önizleme penceresi kurulur: üstte araç çubuğu, altta sayfa önizlemesi.</summary>
     public BaskiOnizlemeFormu(PrintDocument belge, string baslik)
     {
         _belge = belge;
@@ -122,9 +123,11 @@ public class BaskiOnizlemeFormu : Form
 
     // ---------- İşlemler ----------
 
+    /// <summary>Kaçıncı sayfada olunduğunu ve toplam sayfa sayısını yazar.</summary>
     private void SayfaBilgisiniYaz() =>
         _sayfaBilgisi.Text = $"Sayfa {_onizleme.StartPage + 1} / {Math.Max(1, _sayfaSayisi)}";
 
+    /// <summary>Önceki veya sonraki sayfaya geçer.</summary>
     private void SayfaDegistir(int fark)
     {
         _onizleme.StartPage = Math.Clamp(_onizleme.StartPage + fark, 0, Math.Max(0, _sayfaSayisi - 1));

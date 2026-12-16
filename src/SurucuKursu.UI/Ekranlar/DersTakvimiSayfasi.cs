@@ -28,6 +28,7 @@ public class DersTakvimiSayfasi : UserControl
     private readonly ComboBox? _egitmenFiltresi;
     private List<DireksiyonDersi> _dersler = new();   // takvimde görünen haftanın dersleri
 
+    /// <summary>Takvim sayfası kurulur; planlama, sürükleme ve otomatik planlama yalnızca yetkili rollere açılır.</summary>
     public DersTakvimiSayfasi(Oturum oturum, bool sadeceKendi)
     {
         _oturum = oturum;
@@ -139,6 +140,7 @@ public class DersTakvimiSayfasi : UserControl
         return panel;
     }
 
+    /// <summary>Sayfa açılınca eğitmen listesi doldurulur ve haftanın dersleri yüklenir.</summary>
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -158,6 +160,7 @@ public class DersTakvimiSayfasi : UserControl
         Yukle();
     }
 
+    /// <summary>Takvimi verilen gün kadar ileri veya geri alır (bir hafta için 7 gün).</summary>
     private void HaftaDegistir(int gun)
     {
         _takvim.HaftaBasi = _takvim.HaftaBasi.AddDays(gun);
@@ -206,6 +209,7 @@ public class DersTakvimiSayfasi : UserControl
 
     // ---------- Program çıktısı ----------
 
+    /// <summary>Görünen haftanın programını hazırlar ve baskı önizlemesini açar; ders yoksa bilgi verir.</summary>
     private void ProgramiYazdir()
     {
         RaporTablosu program = ProgramTablosu();
@@ -255,6 +259,7 @@ public class DersTakvimiSayfasi : UserControl
         return program;
     }
 
+    /// <summary>Derse tıklanınca ders bilgileri penceresi açılır; bir değişiklik olduysa takvim yenilenir.</summary>
     private void DersAc(int dersId)
     {
         try
@@ -315,6 +320,7 @@ public class DersTakvimiSayfasi : UserControl
         }
     }
 
+    /// <summary>Ders planlama penceresini açar; çift tıklanan saat varsa başlangıç olarak verilir.</summary>
     private void Planla(DateTime? zaman)
     {
         try

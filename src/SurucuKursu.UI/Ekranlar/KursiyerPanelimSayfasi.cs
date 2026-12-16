@@ -31,6 +31,7 @@ public class KursiyerPanelimSayfasi : UserControl
         Visible = false
     };
 
+    /// <summary>Panel kurulur: üstte ehliyet süreci, altta ders geçmişi ve kişisel bilgiler.</summary>
     public KursiyerPanelimSayfasi(Oturum oturum)
     {
         _oturum = oturum;
@@ -65,6 +66,7 @@ public class KursiyerPanelimSayfasi : UserControl
         Controls.Add(Kart("Ehliyet sürecim", _ilerleme, DockStyle.Top, yukseklik: 172));
     }
 
+    /// <summary>Sayfa açılınca kursiyerin kendi bilgileri yüklenir.</summary>
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -93,6 +95,7 @@ public class KursiyerPanelimSayfasi : UserControl
         return kart;
     }
 
+    /// <summary>Kişisel bilgilerin gösterildiği kart.</summary>
     private KartPanel BilgilerKarti()
     {
         KartPanel kart = Kart("Bilgilerim", _bilgiler, DockStyle.Right);
@@ -136,6 +139,7 @@ public class KursiyerPanelimSayfasi : UserControl
         };
     }
 
+    /// <summary>Sınavın durumu: girilmedi, geçti (kaçıncı denemede) veya kaldı (kaç deneme).</summary>
     private static string SinavAciklamasi(IReadOnlyCollection<Sinav> sinavlar)
     {
         if (sinavlar.Count == 0)
@@ -146,6 +150,7 @@ public class KursiyerPanelimSayfasi : UserControl
 
     // ---------- Ders geçmişi ----------
 
+    /// <summary>Kursiyerin bütün dersleri, en yenisi üstte, tabloya yazılır.</summary>
     private void DersleriGoster(Kursiyer ben)
     {
         _dersler.DataSource = ben.Dersler
@@ -185,6 +190,7 @@ public class KursiyerPanelimSayfasi : UserControl
 
     // ---------- Bilgilerim ----------
 
+    /// <summary>Kursiyerin bilgileri satır satır yazılır; T.C. numarasının bir kısmı gizlenir.</summary>
     private void BilgileriGoster(Kursiyer ben)
     {
         BilgiSatiri("Ad Soyad", ben.AdSoyad);
@@ -197,6 +203,7 @@ public class KursiyerPanelimSayfasi : UserControl
         BilgiSatiri("Kalan borç", Metinler.Para(Math.Max(0, ben.KalanBorc)));
     }
 
+    /// <summary>Solda başlık, sağda değer olan bir bilgi satırı ekler.</summary>
     private void BilgiSatiri(string baslik, string deger)
     {
         _bilgiler.Controls.Add(new Label { Text = baslik, Font = Tema.Kucuk, ForeColor = Tema.SolukYazi, AutoSize = true, Margin = new Padding(0, 6, 0, 10), BackColor = Tema.Kart });

@@ -42,6 +42,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
     private readonly IRepository<DogrulamaKodu> _kodRepo;
     private readonly IEpostaServisi _eposta;
 
+    /// <summary>Hesap işlemleri için gereken tablolar ve e-posta servisi dışarıdan verilir.</summary>
     public KullaniciServisi(IRepository<Kullanici> repo, IRepository<Egitmen> egitmenRepo,
                             IRepository<Kursiyer> kursiyerRepo, IRepository<DogrulamaKodu> kodRepo,
                             IEpostaServisi eposta, Oturum? oturum)
@@ -60,6 +61,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
     /// <summary>E-postaların nasıl gönderildiği (arayüzde bilgi olarak gösterilir).</summary>
     public string EpostaSaglayicisi => _eposta.SaglayiciAdi;
 
+    /// <summary>Kullanıcılar eğitmen ve kursiyer bilgileriyle birlikte, role göre sıralı listelenir.</summary>
     protected override List<Kullanici> TumKayitlar() =>
         Repo.Sorgula()
             .Include(k => k.Egitmen)
@@ -126,6 +128,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         return HesapAc(new Kullanici { KullaniciAdi = kullaniciAdi, Rol = rol }, email);
     }
 
+    /// <summary>Kayıtlı bir eğitmen için giriş hesabı açılır ve e-postasına doğrulama kodu gönderilir.</summary>
     public KodGonderimSonucu EgitmenHesabiOlustur(int egitmenId, string kullaniciAdi, string email)
     {
         YetkiGerekli(Yetki.KullaniciYonet);
@@ -255,6 +258,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         Kaydet();
     }
 
+    /// <summary>Hesap aktif veya pasif yapılır; kişi kendi hesabını ve son yönetici hesabını pasif yapamaz.</summary>
     public void AktiflikDegistir(int kullaniciId, bool aktif)
     {
         Kullanici kullanici = KayitGetir(kullaniciId);
@@ -273,6 +277,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
 
     // ---------- Kurallar ----------
 
+    /// <summary>Aynı kullanıcı adıyla ikinci hesap açılamaz.</summary>
     protected override void OrtakKontrol(Kullanici kullanici)
     {
         if (Repo.VarMi(k => k.KullaniciAdi == kullanici.KullaniciAdi && k.Id != kullanici.Id))
@@ -302,6 +307,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         }
     }
 
+    /// <summary>Kişi kendi hesabını ve sistemdeki son yöneticiyi silemez.</summary>
     protected override void SilmeOncesiKontrol(Kullanici kullanici)
     {
         if (kullanici.Id == Oturum!.KullaniciId)
@@ -320,6 +326,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
     private void HesapYetkisiGerekli(Kullanici hedef) =>
         YetkiGerekli(hedef.Rol == KullaniciRolu.Kursiyer ? Yetki.KursiyerHesabiYonet : Yetki.KullaniciYonet);
 
+    /// <summary>Sistemde en az bir aktif yönetici kalması sağlanır.</summary>
     private void SonYoneticiKontrolu(Kullanici kullanici)
     {
         bool sonYonetici = kullanici.Rol == KullaniciRolu.Yonetici &&
@@ -352,6 +359,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         }
     }
 
+    /// <summary>Yeni doğrulama kodu üretilir, hash'lenerek saklanır ve e-postayla gönderilir; eski kodlar geçersiz olur.</summary>
     private KodGonderimSonucu KodOlusturVeGonder(Kullanici kullanici, KodAmaci amac)
     {
         // Hesabın önceki kullanılmamış kodları geçersiz olur: geçerli olan hep en son gönderilendir
@@ -385,6 +393,7 @@ public class KullaniciServisi : ServisBase<Kullanici>
         return new KodGonderimSonucu(kullanici.Email!, _eposta.GercekGonderim, _eposta.SaglayiciAdi);
     }
 
+    /// <summary>Doğrulama kodu e-postasının içeriği (hesap açma veya şifre sıfırlama) hazırlanır.</summary>
     private static EpostaMesaji Mesaj(Kullanici kullanici, KodAmaci amac, string kod, TimeSpan sure)
     {
         string ad = kullanici.Kursiyer?.Ad ?? kullanici.Egitmen?.Ad ?? kullanici.KullaniciAdi;
@@ -416,12 +425,14 @@ public class KullaniciServisi : ServisBase<Kullanici>
         return EpostaSablonu.Mesaj(kullanici.Email!, konu, icerik);
     }
 
+    /// <summary>Son bir dakika içinde kod gönderildiyse true döner (art arda kod istenmesini önlemek için).</summary>
     private bool SonKodYeniMi(int kullaniciId)
     {
         DateTime sinir = DateTime.Now - KodBeklemeSuresi;
         return _kodRepo.VarMi(d => d.KullaniciId == kullaniciId && d.OlusturmaTarihi > sinir);
     }
 
+    /// <summary>Kullanıcı, kullanıcı adına göre (küçük harfe çevrilerek) bulunur.</summary>
     private Kullanici? AdaGoreBul(string kullaniciAdi)
     {
         string ad = (kullaniciAdi ?? "").Trim().ToLowerInvariant();
@@ -431,10 +442,12 @@ public class KullaniciServisi : ServisBase<Kullanici>
             .FirstOrDefault(k => k.KullaniciAdi == ad);
     }
 
+    /// <summary>Kullanıcı, eğitmen ve kursiyer bilgileriyle birlikte getirilir.</summary>
     private Kullanici DetayliGetir(int id) =>
         Repo.Sorgula().Include(k => k.Egitmen).Include(k => k.Kursiyer).FirstOrDefault(k => k.Id == id)
         ?? throw new IsKuraliException($"Kullanıcı bulunamadı (Id: {id}).");
 
+    /// <summary>Şifre en az belirlenen uzunlukta olmalı, harf ve rakam içermelidir.</summary>
     private static void SifreKurallari(string sifre)
     {
         if (string.IsNullOrEmpty(sifre) || sifre.Length < MinimumSifreUzunlugu)
